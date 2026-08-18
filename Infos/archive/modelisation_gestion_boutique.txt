@@ -1,0 +1,1285 @@
+====================================================================
+PROJET : GESTION DE BOUTIQUE / SUPÉRETTE
+DOCUMENT DE MODÉLISATION — CAS D'UTILISATION, FLUX, ARCHITECTURE
+ET BASE DE DONNÉES
+====================================================================
+
+Objectif
+--------
+Ce document regroupe les éléments nécessaires à la modélisation fonctionnelle
+et technique de l'application de gestion de boutique :
+
+- Diagrammes de cas d'utilisation
+- Diagrammes de processus et flux de travail
+- Diagrammes d'architecture technique
+- Modèle conceptuel / logique de données
+- Tables de la base de données
+- Relations entre les tables
+- Diagrammes ER et séquences principales
+
+Technologies ciblées :
+- Frontend : HTML5 / CSS3 / JavaScript Vanilla
+- Backend : PHP Vanilla
+- Base de données : MySQL / MariaDB
+- Communication : HTTP/JSON, API REST
+- Authentification : sessions sécurisées / contrôle des rôles
+
+
+====================================================================
+1. ACTEURS DU SYSTÈME
+====================================================================
+
+ACTEURS PRINCIPAUX
+------------------
+
+1. Administrateur
+   - Gestion complète de l'application
+   - Gestion des utilisateurs
+   - Gestion des articles et catégories
+   - Gestion des fournisseurs
+   - Gestion du stock et des inventaires
+   - Consultation des ventes et factures
+   - Dashboard et statistiques
+   - Consultation de l'historique
+
+2. Utilisateur / Caissier
+   - Connexion
+   - Consultation des articles
+   - Utilisation de la caisse
+   - Enregistrement des ventes
+   - Paiement
+   - Consultation/impression des factures
+   - Gestion des retours selon les permissions
+
+
+ACTEURS SECONDAIRES
+-------------------
+
+3. Base de données
+   - Stockage des utilisateurs
+   - Stockage des produits
+   - Stockage des ventes
+   - Stockage du stock
+   - Stockage des factures
+   - Stockage des journaux
+
+4. Service d'impression / génération PDF
+   - Impression des tickets
+   - Génération des factures PDF
+
+
+====================================================================
+2. DIAGRAMME GLOBAL DES CAS D'UTILISATION
+====================================================================
+
+Format : PlantUML
+
+@startuml
+left to right direction
+
+actor "Administrateur" as Admin
+actor "Caissier / User" as User
+actor "Service PDF / Impression" as Print
+
+rectangle "Application Gestion de Boutique" {
+
+  usecase "S'authentifier" as UC_Login
+  usecase "Se déconnecter" as UC_Logout
+
+  usecase "Consulter Dashboard" as UC_Dashboard
+  usecase "Gérer utilisateurs" as UC_Users
+  usecase "Gérer articles" as UC_Products
+  usecase "Gérer catégories" as UC_Categories
+  usecase "Gérer fournisseurs" as UC_Suppliers
+
+  usecase "Utiliser la caisse" as UC_POS
+  usecase "Créer une vente" as UC_Sale
+  usecase "Enregistrer paiement" as UC_Payment
+  usecase "Générer facture" as UC_Invoice
+
+  usecase "Gérer le stock" as UC_Stock
+  usecase "Gérer mouvements stock" as UC_Movement
+  usecase "Réaliser inventaire" as UC_Inventory
+
+  usecase "Consulter ventes" as UC_Sales
+  usecase "Consulter factures" as UC_Invoices
+  usecase "Gérer retours" as UC_Returns
+
+  usecase "Consulter historique" as UC_Audit
+  usecase "Gérer paramètres" as UC_Settings
+
+  usecase "Imprimer / Exporter PDF" as UC_Print
+}
+
+Admin --> UC_Login
+Admin --> UC_Logout
+Admin --> UC_Dashboard
+Admin --> UC_Users
+Admin --> UC_Products
+Admin --> UC_Categories
+Admin --> UC_Suppliers
+Admin --> UC_POS
+Admin --> UC_Stock
+Admin --> UC_Movement
+Admin --> UC_Inventory
+Admin --> UC_Sales
+Admin --> UC_Invoices
+Admin --> UC_Returns
+Admin --> UC_Audit
+Admin --> UC_Settings
+
+User --> UC_Login
+User --> UC_Logout
+User --> UC_POS
+User --> UC_Sale
+User --> UC_Payment
+User --> UC_Invoices
+User --> UC_Returns
+
+UC_POS .> UC_Sale : <<include>>
+UC_Sale .> UC_Payment : <<include>>
+UC_Sale .> UC_Invoice : <<include>>
+UC_Sale .> UC_Movement : <<include>>
+UC_Invoice .> UC_Print : <<extend>>
+UC_Invoices .> UC_Print : <<extend>>
+
+Print --> UC_Print
+
+@enduml
+
+
+====================================================================
+3. CAS D'UTILISATION — ADMINISTRATEUR
+====================================================================
+
+@startuml
+left to right direction
+
+actor Administrateur as Admin
+
+rectangle "Administration" {
+  usecase "S'authentifier" as A1
+  usecase "Consulter dashboard" as A2
+  usecase "Gérer utilisateurs" as A3
+  usecase "Gérer articles" as A4
+  usecase "Gérer catégories" as A5
+  usecase "Gérer fournisseurs" as A6
+  usecase "Gérer stock" as A7
+  usecase "Réaliser inventaire" as A8
+  usecase "Consulter ventes" as A9
+  usecase "Gérer factures" as A10
+  usecase "Gérer retours" as A11
+  usecase "Consulter historique" as A12
+  usecase "Gérer paramètres" as A13
+}
+
+Admin --> A1
+Admin --> A2
+Admin --> A3
+Admin --> A4
+Admin --> A5
+Admin --> A6
+Admin --> A7
+Admin --> A8
+Admin --> A9
+Admin --> A10
+Admin --> A11
+Admin --> A12
+Admin --> A13
+
+@enduml
+
+
+====================================================================
+4. CAS D'UTILISATION — CAISSIER / USER
+====================================================================
+
+@startuml
+left to right direction
+
+actor "Caissier / User" as User
+
+rectangle "Opérations de caisse" {
+  usecase "S'authentifier" as U1
+  usecase "Rechercher article" as U2
+  usecase "Scanner code-barres" as U3
+  usecase "Ajouter article au panier" as U4
+  usecase "Modifier quantité" as U5
+  usecase "Supprimer ligne" as U6
+  usecase "Calculer total" as U7
+  usecase "Appliquer remise" as U8
+  usecase "Choisir moyen de paiement" as U9
+  usecase "Valider vente" as U10
+  usecase "Générer ticket / facture" as U11
+  usecase "Consulter factures" as U12
+  usecase "Effectuer retour" as U13
+}
+
+User --> U1
+User --> U2
+User --> U3
+User --> U4
+User --> U5
+User --> U6
+User --> U7
+User --> U9
+User --> U10
+User --> U11
+User --> U12
+User --> U13
+
+U10 .> U7 : <<include>>
+U10 .> U9 : <<include>>
+U10 .> U11 : <<include>>
+U8 .> U10 : <<extend>>
+
+@enduml
+
+
+====================================================================
+5. PROCESSUS PRINCIPAL — VENTE EN CAISSE
+====================================================================
+
+Format : Mermaid Flowchart
+
+```mermaid
+flowchart TD
+    A([Début]) --> B[Connexion du caissier]
+    B --> C{Authentification valide ?}
+    C -- Non --> D[Afficher erreur]
+    D --> B
+    C -- Oui --> E[Ouvrir la caisse]
+
+    E --> F[Rechercher / scanner article]
+    F --> G{Article trouvé ?}
+    G -- Non --> H[Afficher article introuvable]
+    H --> F
+    G -- Oui --> I[Ajouter article au panier]
+
+    I --> J{Ajouter un autre article ?}
+    J -- Oui --> F
+    J -- Non --> K[Calculer sous-total]
+    K --> L[Appliquer remise si autorisée]
+    L --> M[Calculer TVA / total TTC]
+    M --> N[Choisir moyen de paiement]
+    N --> O{Paiement valide ?}
+
+    O -- Non --> P[Afficher erreur paiement]
+    P --> N
+    O -- Oui --> Q[Créer transaction de vente]
+
+    Q --> R[Créer lignes de vente]
+    R --> S[Déduire stock]
+    S --> T[Enregistrer paiement]
+    T --> U[Générer facture]
+    U --> V[Enregistrer journal d'audit]
+    V --> W[Afficher confirmation]
+    W --> X{Imprimer ticket ?}
+    X -- Oui --> Y[Imprimer / PDF]
+    X -- Non --> Z[Nouvelle vente]
+    Y --> Z
+    Z --> AA([Fin])
+```
+
+
+====================================================================
+6. PROCESSUS — ENTRÉE DE STOCK
+====================================================================
+
+```mermaid
+flowchart TD
+    A([Début]) --> B[Administrateur ouvre Stock]
+    B --> C[Sélectionner article]
+    C --> D[Saisir quantité]
+    D --> E[Sélectionner fournisseur]
+    E --> F[Saisir référence / motif]
+    F --> G{Données valides ?}
+    G -- Non --> H[Afficher erreur]
+    H --> D
+    G -- Oui --> I[Créer mouvement de type ENTRÉE]
+    I --> J[Augmenter quantité en stock]
+    J --> K[Enregistrer mouvement]
+    K --> L[Journaliser opération]
+    L --> M[Afficher nouveau stock]
+    M --> N([Fin])
+```
+
+
+====================================================================
+7. PROCESSUS — INVENTAIRE
+====================================================================
+
+```mermaid
+flowchart TD
+    A([Début]) --> B[Créer nouvel inventaire]
+    B --> C[Charger stock théorique]
+    C --> D[Compter stock réel]
+    D --> E[Entrer quantité réelle]
+    E --> F[Calculer écart]
+    F --> G{Écart ?}
+
+    G -- Non --> H[Valider ligne sans ajustement]
+    G -- Oui --> I[Saisir justification]
+    I --> J[Créer ajustement de stock]
+
+    H --> K{Autres articles ?}
+    J --> K
+    K -- Oui --> D
+    K -- Non --> L[Valider inventaire]
+    L --> M[Mettre à jour stock]
+    M --> N[Journaliser opération]
+    N --> O([Fin])
+```
+
+
+====================================================================
+8. PROCESSUS — RETOUR CLIENT
+====================================================================
+
+```mermaid
+flowchart TD
+    A([Début]) --> B[Rechercher facture]
+    B --> C{Facture trouvée ?}
+    C -- Non --> D[Afficher erreur]
+    D --> B
+    C -- Oui --> E[Afficher lignes de vente]
+    E --> F[Sélectionner articles retournés]
+    F --> G[Saisir quantités]
+    G --> H[Calculer montant du retour]
+    H --> I[Valider retour]
+    I --> J[Créer retour]
+    J --> K[Créer mouvement stock RETOUR]
+    K --> L[Réintégrer quantité]
+    L --> M[Enregistrer remboursement / avoir]
+    M --> N[Journaliser opération]
+    N --> O([Fin])
+```
+
+
+====================================================================
+9. PROCESSUS GLOBAL DE L'APPLICATION
+====================================================================
+
+```mermaid
+flowchart LR
+    U[Utilisateur] --> AUTH[Authentification]
+    AUTH --> APP[Application]
+
+    APP --> PRODUCTS[Articles]
+    APP --> POS[Caisse]
+    APP --> STOCK[Stock]
+    APP --> SALES[Ventes]
+    APP --> INV[Inventaire]
+    APP --> BILL[Facturation]
+    APP --> DASH[Dashboard]
+    APP --> USERS[Utilisateurs]
+    APP --> SUP[ fournisseurs]
+    APP --> AUDIT[Historique]
+
+    POS --> SALES
+    SALES --> STOCK
+    SALES --> BILL
+    STOCK --> DASH
+    SALES --> DASH
+    INV --> STOCK
+    BILL --> DASH
+
+    PRODUCTS --> DB[(MySQL / MariaDB)]
+    SALES --> DB
+    STOCK --> DB
+    INV --> DB
+    BILL --> DB
+    USERS --> DB
+    SUP --> DB
+    AUDIT --> DB
+```
+
+
+====================================================================
+10. ARCHITECTURE TECHNIQUE
+====================================================================
+
+```mermaid
+flowchart TB
+    subgraph CLIENT["CLIENT — FRONTEND"]
+        UI["Interface Web"]
+        JS["JavaScript Vanilla"]
+        HTML["HTML5"]
+        CSS["CSS3"]
+    end
+
+    subgraph API["BACKEND — PHP"]
+        ROUTER["API / Router"]
+        AUTH["Authentification"]
+        CTRL["Controllers"]
+        SERVICE["Services / Logique métier"]
+        MODEL["Models / DAO"]
+        VALID["Validation"]
+    end
+
+    subgraph DATA["DATA"]
+        DB[(MySQL / MariaDB)]
+    end
+
+    UI --> JS
+    HTML --> UI
+    CSS --> UI
+
+    JS -->|HTTP / JSON| ROUTER
+    ROUTER --> AUTH
+    ROUTER --> CTRL
+    CTRL --> VALID
+    CTRL --> SERVICE
+    SERVICE --> MODEL
+    MODEL -->|PDO / SQL| DB
+```
+
+Architecture logique :
+
+```text
+Frontend
+    |
+    | HTTP/JSON
+    v
+API PHP
+    |
+    +--> Middleware Auth
+    |
+    +--> Controllers
+    |
+    +--> Services
+    |
+    +--> Models / DAO
+    |
+    v
+MySQL / MariaDB
+```
+
+
+====================================================================
+11. DIAGRAMME DE SÉQUENCE — VENTE
+====================================================================
+
+```mermaid
+sequenceDiagram
+    actor Caissier
+    participant UI as Frontend
+    participant API as Backend PHP
+    participant DB as MySQL
+    participant PDF as Facturation
+
+    Caissier->>UI: Rechercher / scanner produit
+    UI->>API: GET /api/products/search
+    API->>DB: SELECT produit
+    DB-->>API: Produit
+    API-->>UI: Données produit
+
+    Caissier->>UI: Ajouter au panier
+    UI->>UI: Calculer total
+
+    Caissier->>UI: Valider paiement
+    UI->>API: POST /api/sales
+
+    API->>DB: BEGIN TRANSACTION
+    API->>DB: INSERT sales
+    API->>DB: INSERT sale_items
+    API->>DB: UPDATE products / stock
+    API->>DB: INSERT payments
+    API->>DB: INSERT invoices
+    API->>DB: INSERT audit_logs
+    API->>DB: COMMIT
+
+    API->>PDF: Générer ticket/facture
+    PDF-->>API: Document généré
+    API-->>UI: Vente confirmée
+    UI-->>Caissier: Afficher facture
+```
+
+
+====================================================================
+12. DIAGRAMME DE SÉQUENCE — INVENTAIRE
+====================================================================
+
+```mermaid
+sequenceDiagram
+    actor Admin as Administrateur
+    participant UI as Frontend
+    participant API as Backend PHP
+    participant DB as MySQL
+
+    Admin->>UI: Démarrer inventaire
+    UI->>API: POST /api/inventory
+    API->>DB: Créer inventaire
+    DB-->>API: ID inventaire
+    API-->>UI: Inventaire créé
+
+    Admin->>UI: Saisir quantités réelles
+    UI->>API: PUT /api/inventory/items
+    API->>DB: Enregistrer quantité réelle
+    DB-->>API: OK
+
+    Admin->>UI: Valider inventaire
+    UI->>API: POST /api/inventory/validate
+
+    API->>DB: Calculer écarts
+    API->>DB: Créer mouvements AJUSTEMENT
+    API->>DB: Mettre à jour stock
+    API->>DB: Journaliser opération
+    API-->>UI: Inventaire validé
+```
+
+
+====================================================================
+13. MODÈLE DE DONNÉES — ENTITÉS PRINCIPALES
+====================================================================
+
+ENTITÉS
+-------
+
+USER
+- id
+- role_id
+- nom
+- prenom
+- email
+- telephone
+- password_hash
+- statut
+- created_at
+- updated_at
+
+ROLE
+- id
+- nom
+- description
+
+CATEGORY
+- id
+- nom
+- description
+- statut
+- created_at
+
+PRODUCT
+- id
+- category_id
+- supplier_id
+- reference
+- barcode
+- name
+- description
+- purchase_price
+- sale_price
+- tax_rate
+- stock_quantity
+- alert_threshold
+- unit
+- image
+- status
+- created_at
+- updated_at
+
+SUPPLIER
+- id
+- name
+- company
+- phone
+- email
+- address
+- notes
+- status
+- created_at
+
+SALE
+- id
+- user_id
+- invoice_id
+- sale_number
+- subtotal
+- discount
+- tax_amount
+- total_amount
+- status
+- created_at
+
+SALE_ITEM
+- id
+- sale_id
+- product_id
+- quantity
+- unit_price
+- tax_rate
+- discount
+- line_total
+
+PAYMENT
+- id
+- sale_id
+- method
+- amount
+- status
+- paid_at
+- reference
+
+INVOICE
+- id
+- sale_id
+- invoice_number
+- issue_date
+- subtotal_ht
+- tax_amount
+- total_ttc
+- status
+- pdf_path
+
+STOCK_MOVEMENT
+- id
+- product_id
+- user_id
+- type
+- quantity
+- stock_before
+- stock_after
+- reference_type
+- reference_id
+- reason
+- created_at
+
+INVENTORY
+- id
+- user_id
+- reference
+- status
+- started_at
+- validated_at
+
+INVENTORY_ITEM
+- id
+- inventory_id
+- product_id
+- theoretical_quantity
+- actual_quantity
+- difference
+- justification
+
+RETURN
+- id
+- sale_id
+- user_id
+- return_number
+- total_amount
+- status
+- created_at
+
+RETURN_ITEM
+- id
+- return_id
+- sale_item_id
+- product_id
+- quantity
+- amount
+
+AUDIT_LOG
+- id
+- user_id
+- action
+- module
+- entity_type
+- entity_id
+- old_values
+- new_values
+- ip_address
+- created_at
+
+SETTING
+- id
+- setting_key
+- setting_value
+- updated_at
+
+
+====================================================================
+14. DIAGRAMME ER — BASE DE DONNÉES
+====================================================================
+
+Format : Mermaid ER Diagram
+
+```mermaid
+erDiagram
+
+    ROLES ||--o{ USERS : "possède"
+
+    CATEGORIES ||--o{ PRODUCTS : "contient"
+    SUPPLIERS ||--o{ PRODUCTS : "fournit"
+
+    USERS ||--o{ SALES : "effectue"
+    SALES ||--|{ SALE_ITEMS : "contient"
+    PRODUCTS ||--o{ SALE_ITEMS : "vendu dans"
+
+    SALES ||--o{ PAYMENTS : "reçoit"
+    SALES ||--|| INVOICES : "génère"
+
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : "possède"
+    USERS ||--o{ STOCK_MOVEMENTS : "effectue"
+
+    USERS ||--o{ INVENTORIES : "réalise"
+    INVENTORIES ||--|{ INVENTORY_ITEMS : "contient"
+    PRODUCTS ||--o{ INVENTORY_ITEMS : "contrôlé dans"
+
+    SALES ||--o{ RETURNS : "peut avoir"
+    USERS ||--o{ RETURNS : "traite"
+    RETURNS ||--|{ RETURN_ITEMS : "contient"
+    PRODUCTS ||--o{ RETURN_ITEMS : "retourné"
+
+    USERS ||--o{ AUDIT_LOGS : "génère"
+```
+
+
+====================================================================
+15. RELATIONS DÉTAILLÉES
+====================================================================
+
+ROLES -> USERS
+--------------
+Un rôle peut être attribué à plusieurs utilisateurs.
+
+Relation :
+ROLES 1 ---- N USERS
+
+Clé étrangère :
+users.role_id -> roles.id
+
+
+CATEGORIES -> PRODUCTS
+----------------------
+Une catégorie peut contenir plusieurs produits.
+
+Relation :
+CATEGORIES 1 ---- N PRODUCTS
+
+Clé étrangère :
+products.category_id -> categories.id
+
+
+SUPPLIERS -> PRODUCTS
+---------------------
+Un fournisseur peut fournir plusieurs produits.
+
+Relation :
+SUPPLIERS 1 ---- N PRODUCTS
+
+Clé étrangère :
+products.supplier_id -> suppliers.id
+
+
+USERS -> SALES
+-------------
+Un utilisateur peut effectuer plusieurs ventes.
+
+Relation :
+USERS 1 ---- N SALES
+
+Clé étrangère :
+sales.user_id -> users.id
+
+
+SALES -> SALE_ITEMS
+-------------------
+Une vente contient une ou plusieurs lignes.
+
+Relation :
+SALES 1 ---- N SALE_ITEMS
+
+Clé étrangère :
+sale_items.sale_id -> sales.id
+
+
+PRODUCTS -> SALE_ITEMS
+----------------------
+Un produit peut apparaître dans plusieurs lignes de vente.
+
+Relation :
+PRODUCTS 1 ---- N SALE_ITEMS
+
+Clé étrangère :
+sale_items.product_id -> products.id
+
+
+SALES -> PAYMENTS
+-----------------
+Une vente possède un ou plusieurs paiements selon le modèle retenu.
+
+Relation :
+SALES 1 ---- N PAYMENTS
+
+Clé étrangère :
+payments.sale_id -> sales.id
+
+
+SALES -> INVOICES
+-----------------
+Une vente génère une facture.
+
+Relation recommandée :
+SALES 1 ---- 1 INVOICES
+
+Clé étrangère :
+invoices.sale_id -> sales.id
+
+Contrainte :
+UNIQUE(invoices.sale_id)
+
+
+PRODUCTS -> STOCK_MOVEMENTS
+---------------------------
+Un produit possède plusieurs mouvements de stock.
+
+Relation :
+PRODUCTS 1 ---- N STOCK_MOVEMENTS
+
+Clé étrangère :
+stock_movements.product_id -> products.id
+
+
+USERS -> STOCK_MOVEMENTS
+------------------------
+Un utilisateur peut créer plusieurs mouvements.
+
+Relation :
+USERS 1 ---- N STOCK_MOVEMENTS
+
+Clé étrangère :
+stock_movements.user_id -> users.id
+
+
+INVENTORIES -> INVENTORY_ITEMS
+------------------------------
+Un inventaire possède plusieurs lignes.
+
+Relation :
+INVENTORIES 1 ---- N INVENTORY_ITEMS
+
+Clé étrangère :
+inventory_items.inventory_id -> inventories.id
+
+
+PRODUCTS -> INVENTORY_ITEMS
+---------------------------
+Un produit peut apparaître dans plusieurs inventaires.
+
+Relation :
+PRODUCTS 1 ---- N INVENTORY_ITEMS
+
+Clé étrangère :
+inventory_items.product_id -> products.id
+
+
+SALES -> RETURNS
+---------------
+Une vente peut avoir zéro ou plusieurs retours.
+
+Relation :
+SALES 1 ---- N RETURNS
+
+Clé étrangère :
+returns.sale_id -> sales.id
+
+
+RETURNS -> RETURN_ITEMS
+-----------------------
+Un retour contient une ou plusieurs lignes.
+
+Relation :
+RETURNS 1 ---- N RETURN_ITEMS
+
+Clé étrangère :
+return_items.return_id -> returns.id
+
+
+USERS -> AUDIT_LOGS
+------------------
+Un utilisateur peut générer plusieurs événements d'audit.
+
+Relation :
+USERS 1 ---- N AUDIT_LOGS
+
+Clé étrangère :
+audit_logs.user_id -> users.id
+
+
+====================================================================
+16. TABLEAU RÉCAPITULATIF DES TABLES
+====================================================================
+
+| Table | Fonction |
+|-------|----------|
+| roles | Rôles et profils |
+| users | Utilisateurs |
+| categories | Catégories de produits |
+| suppliers | Fournisseurs |
+| products | Produits/articles |
+| sales | En-tête des ventes |
+| sale_items | Lignes des ventes |
+| payments | Paiements |
+| invoices | Factures |
+| stock_movements | Mouvements de stock |
+| inventories | Sessions d'inventaire |
+| inventory_items | Lignes d'inventaire |
+| returns | Retours |
+| return_items | Lignes de retour |
+| audit_logs | Journal d'audit |
+| settings | Paramètres de l'application |
+
+
+====================================================================
+17. DIAGRAMME DE DÉPENDANCES DE LA BASE
+====================================================================
+
+```mermaid
+flowchart TD
+    ROLES[(roles)] --> USERS[(users)]
+
+    CATEGORIES[(categories)] --> PRODUCTS[(products)]
+    SUPPLIERS[(suppliers)] --> PRODUCTS
+
+    USERS --> SALES[(sales)]
+    SALES --> SALE_ITEMS[(sale_items)]
+    PRODUCTS --> SALE_ITEMS
+
+    SALES --> PAYMENTS[(payments)]
+    SALES --> INVOICES[(invoices)]
+
+    PRODUCTS --> STOCK[(stock_movements)]
+    USERS --> STOCK
+
+    USERS --> INVENTORIES[(inventories)]
+    INVENTORIES --> INVENTORY_ITEMS[(inventory_items)]
+    PRODUCTS --> INVENTORY_ITEMS
+
+    SALES --> RETURNS[(returns)]
+    USERS --> RETURNS
+    RETURNS --> RETURN_ITEMS[(return_items)]
+    PRODUCTS --> RETURN_ITEMS
+
+    USERS --> AUDIT[(audit_logs)]
+```
+
+
+====================================================================
+18. TRANSACTION DE VENTE — RÈGLE TECHNIQUE IMPORTANTE
+====================================================================
+
+La validation d'une vente doit être réalisée dans une transaction SQL.
+
+Pseudo-processus :
+
+```text
+BEGIN TRANSACTION
+
+1. Vérifier l'utilisateur
+2. Vérifier que les produits existent
+3. Vérifier que les produits sont actifs
+4. Vérifier les quantités disponibles
+5. Créer la vente
+6. Créer les lignes de vente
+7. Mettre à jour les stocks
+8. Enregistrer le paiement
+9. Créer la facture
+10. Créer le journal d'audit
+
+COMMIT
+```
+
+En cas d'erreur :
+
+```text
+ROLLBACK
+```
+
+Cela évite les incohérences telles que :
+
+- vente enregistrée mais stock non diminué ;
+- stock diminué mais vente non enregistrée ;
+- paiement enregistré sans vente ;
+- facture créée sans transaction correspondante.
+
+
+====================================================================
+19. RÈGLES MÉTIER PRINCIPALES
+====================================================================
+
+RB01 — Authentification
+-----------------------
+Un utilisateur doit être authentifié avant d'accéder aux fonctionnalités
+privées.
+
+RB02 — Autorisation
+-------------------
+Les permissions doivent être vérifiées côté backend et non uniquement
+dans le frontend.
+
+RB03 — Produit inactif
+----------------------
+Un produit désactivé ne peut pas être vendu.
+
+RB04 — Stock insuffisant
+------------------------
+Une vente ne peut pas être validée si la quantité disponible est insuffisante,
+sauf règle métier explicitement autorisée.
+
+RB05 — Mise à jour du stock
+---------------------------
+Chaque vente validée diminue automatiquement le stock.
+
+RB06 — Traçabilité
+------------------
+Chaque mouvement de stock doit être historisé.
+
+RB07 — Facture
+--------------
+Chaque vente validée doit être associée à une facture ou un ticket.
+
+RB08 — Inventaire
+-----------------
+La validation d'un inventaire peut générer automatiquement des mouvements
+d'ajustement.
+
+RB09 — Suppression
+------------------
+La suppression physique des produits et utilisateurs doit être évitée lorsque
+l'historique doit être conservé. Préférer un statut actif/inactif.
+
+RB10 — Numérotation
+-------------------
+Les factures et ventes doivent posséder des références uniques.
+
+
+====================================================================
+20. DIAGRAMME DE MODULES
+====================================================================
+
+```mermaid
+flowchart TB
+    APP["Application Gestion Boutique"]
+
+    APP --> AUTH["Authentification"]
+    APP --> ADMIN["Administration"]
+    APP --> POS["Caisse / POS"]
+    APP --> STOCK["Gestion Stock"]
+    APP --> BILLING["Facturation"]
+    APP --> REPORT["Dashboard / Reporting"]
+
+    ADMIN --> USERS["Utilisateurs"]
+    ADMIN --> PRODUCTS["Articles"]
+    ADMIN --> CATEGORIES["Catégories"]
+    ADMIN --> SUPPLIERS["Fournisseurs"]
+    ADMIN --> SETTINGS["Paramètres"]
+    ADMIN --> AUDIT["Historique"]
+
+    POS --> CART["Panier"]
+    POS --> SALES["Ventes"]
+    POS --> PAYMENT["Paiements"]
+
+    STOCK --> MOVEMENTS["Mouvements"]
+    STOCK --> INVENTORY["Inventaire"]
+
+    BILLING --> INVOICES["Factures"]
+    BILLING --> RETURNS["Retours"]
+
+    REPORT --> KPIS["KPI"]
+    REPORT --> STATS["Statistiques"]
+```
+
+
+====================================================================
+21. STRUCTURE LOGIQUE DES DONNÉES
+====================================================================
+
+La structure peut être organisée en cinq domaines :
+
+1. IDENTITÉ
+   roles
+   users
+
+2. CATALOGUE
+   categories
+   products
+   suppliers
+
+3. COMMERCE
+   sales
+   sale_items
+   payments
+   invoices
+   returns
+   return_items
+
+4. STOCK
+   stock_movements
+   inventories
+   inventory_items
+
+5. SYSTÈME
+   audit_logs
+   settings
+
+
+====================================================================
+22. RECOMMANDATIONS DE MODÉLISATION
+====================================================================
+
+1. Utiliser des clés primaires numériques BIGINT UNSIGNED ou INT UNSIGNED
+   selon la taille prévue de la boutique.
+
+2. Utiliser des clés étrangères avec intégrité référentielle.
+
+3. Utiliser DECIMAL pour les montants financiers.
+   Exemple :
+   DECIMAL(12,2)
+
+4. Ne jamais utiliser FLOAT pour les prix ou montants financiers.
+
+5. Utiliser DATETIME ou TIMESTAMP pour les dates d'opération.
+
+6. Utiliser des index sur :
+   - barcode
+   - reference
+   - email
+   - invoice_number
+   - sale_number
+   - created_at
+
+7. Rendre les références commerciales uniques :
+   - products.reference
+   - products.barcode si renseigné
+   - sales.sale_number
+   - invoices.invoice_number
+
+8. Utiliser des transactions SQL pour :
+   - ventes
+   - retours
+   - inventaires
+
+9. Ne pas faire confiance aux totaux calculés uniquement côté frontend.
+   Le backend doit recalculer et valider les montants.
+
+10. Conserver les prix historiques dans sale_items.unit_price.
+    Ainsi, une modification ultérieure du prix d'un produit ne modifie pas
+    l'historique des anciennes ventes.
+
+
+====================================================================
+23. LIVRABLES DE MODÉLISATION
+====================================================================
+
+Les diagrammes à produire pour le projet sont :
+
+[01] Diagramme global des cas d'utilisation
+[02] Diagramme cas d'utilisation Administrateur
+[03] Diagramme cas d'utilisation Caissier
+[04] Diagramme processus de vente
+[05] Diagramme processus entrée de stock
+[06] Diagramme processus inventaire
+[07] Diagramme processus retour
+[08] Diagramme flux global de l'application
+[09] Diagramme d'architecture technique
+[10] Diagramme de séquence d'une vente
+[11] Diagramme de séquence d'un inventaire
+[12] Diagramme ER de la base de données
+[13] Diagramme des relations entre tables
+[14] Diagramme des modules applicatifs
+
+
+====================================================================
+24. ORDRE CONSEILLÉ POUR LA CONCEPTION
+====================================================================
+
+Étape 1
+-------
+Définir les acteurs et leurs permissions.
+
+Étape 2
+-------
+Valider les cas d'utilisation.
+
+Étape 3
+-------
+Valider les processus métier :
+- vente
+- stock
+- inventaire
+- retour
+- facturation
+
+Étape 4
+-------
+Construire le modèle conceptuel de données.
+
+Étape 5
+-------
+Transformer le modèle conceptuel en modèle relationnel.
+
+Étape 6
+-------
+Créer le schéma SQL.
+
+Étape 7
+-------
+Définir l'API PHP.
+
+Étape 8
+-------
+Développer le backend.
+
+Étape 9
+-------
+Développer les interfaces Vanilla JS.
+
+Étape 10
+--------
+Tester les flux métier de bout en bout.
+
+
+====================================================================
+25. SYNTHÈSE DE L'ARCHITECTURE
+====================================================================
+
+```text
+                         ┌──────────────────────┐
+                         │      UTILISATEUR     │
+                         │ Admin / Caissier     │
+                         └──────────┬───────────┘
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │       FRONTEND       │
+                         │ HTML/CSS/Vanilla JS  │
+                         └──────────┬───────────┘
+                                    │
+                               HTTP / JSON
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │       API PHP        │
+                         │ Auth / Controllers   │
+                         │ Services / Models    │
+                         └──────────┬───────────┘
+                                    │
+                                   PDO
+                                    │
+                                    ▼
+                         ┌──────────────────────┐
+                         │    MySQL / MariaDB   │
+                         └──────────┬───────────┘
+                                    │
+              ┌─────────────────────┼─────────────────────┐
+              ▼                     ▼                     ▼
+          Catalogue              Ventes                Stock
+              │                     │                     │
+              └──────────────┬──────┴──────────────┬──────┘
+                             ▼                     ▼
+                         Facturation           Dashboard
+```
+
+FIN DU DOCUMENT
+====================================================================

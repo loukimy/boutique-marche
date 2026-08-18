@@ -1,0 +1,668 @@
+========================================================================
+DIAGRAMMES — Application de gestion de boutique / supérette
+========================================================================
+Contenu de ce fichier :
+  1. Diagrammes de cas d'utilisation (syntaxe PlantUML)
+  2. Diagrammes de processus / flux de travail (syntaxe Mermaid)
+  3. Modélisation technique de la base de données (syntaxe Mermaid + DDL SQL)
+
+Comment les utiliser :
+  - PlantUML : coller le bloc entre @startuml/@enduml sur https://www.plantuml.com/plantuml
+    ou dans un plugin PlantUML (VS Code, IntelliJ, Obsidian avec plugin PlantUML).
+  - Mermaid : coller le bloc dans https://mermaid.live, dans un fichier Obsidian
+    (```mermaid ... ```) ou dans un plugin Mermaid (VS Code, GitHub, GitLab).
+========================================================================
+
+
+########################################################################
+# 1. DIAGRAMMES DE CAS D'UTILISATION (PlantUML)
+########################################################################
+
+------------------------------------------------------------------------
+1.1 Cas d'utilisation — Vue d'ensemble (Administrateur + Caissier)
+------------------------------------------------------------------------
+@startuml
+left to right direction
+actor Administrateur as Admin
+actor "Caissier" as Caissier
+
+rectangle "Application de gestion de boutique" {
+  usecase "S'authentifier" as UC1
+  usecase "Se déconnecter" as UC2
+
+  usecase "Gérer les articles" as UC3
+  usecase "Gérer les catégories" as UC4
+  usecase "Gérer les fournisseurs" as UC5
+  usecase "Gérer les utilisateurs" as UC6
+  usecase "Configurer les paramètres" as UC7
+
+  usecase "Consulter le stock" as UC8
+  usecase "Créer un mouvement de stock" as UC9
+  usecase "Réaliser un inventaire" as UC10
+
+  usecase "Rechercher un article" as UC11
+  usecase "Gérer le panier" as UC12
+  usecase "Effectuer une vente" as UC13
+  usecase "Encaisser un paiement" as UC14
+  usecase "Générer une facture" as UC15
+  usecase "Traiter un retour" as UC16
+
+  usecase "Consulter les factures" as UC17
+  usecase "Consulter le tableau de bord" as UC18
+  usecase "Consulter l'historique / audit" as UC19
+}
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC16
+
+Caissier --> UC1
+Caissier --> UC2
+Caissier --> UC11
+Caissier --> UC12
+Caissier --> UC13
+Caissier --> UC14
+Caissier --> UC15
+Caissier --> UC17
+Caissier --> UC16 : selon permission
+Caissier ..> UC8 : consultation seule
+
+UC13 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+UC13 ..> UC15 : <<include>>
+UC13 ..> UC9 : <<extend>> (déduction stock)
+UC16 ..> UC9 : <<extend>> (réintégration stock)
+@enduml
+
+
+------------------------------------------------------------------------
+1.2 Cas d'utilisation détaillé — Module Caisse (Caissier)
+------------------------------------------------------------------------
+@startuml
+left to right direction
+actor Caissier
+
+rectangle "Module Caisse" {
+  usecase "Rechercher / scanner un article" as U1
+  usecase "Ajouter au panier" as U2
+  usecase "Modifier la quantité" as U3
+  usecase "Supprimer un article du panier" as U4
+  usecase "Appliquer une remise" as U5
+  usecase "Sélectionner le mode de paiement" as U6
+  usecase "Valider la vente" as U7
+  usecase "Imprimer / envoyer le ticket" as U8
+  usecase "Initier un retour" as U9
+}
+
+Caissier --> U1
+Caissier --> U2
+Caissier --> U3
+Caissier --> U4
+Caissier --> U5 : si autorisé
+Caissier --> U6
+Caissier --> U7
+Caissier --> U8
+Caissier --> U9
+
+U2 ..> U1 : <<include>>
+U7 ..> U6 : <<include>>
+U7 ..> U8 : <<extend>>
+@enduml
+
+
+------------------------------------------------------------------------
+1.3 Cas d'utilisation détaillé — Gestion des articles (Administrateur)
+------------------------------------------------------------------------
+@startuml
+left to right direction
+actor Administrateur
+
+rectangle "Module Articles" {
+  usecase "Ajouter un article" as A1
+  usecase "Modifier un article" as A2
+  usecase "Désactiver un article" as A3
+  usecase "Rechercher / filtrer un article" as A4
+  usecase "Consulter la fiche article" as A5
+  usecase "Détecter les stocks faibles" as A6
+}
+
+Administrateur --> A1
+Administrateur --> A2
+Administrateur --> A3
+Administrateur --> A4
+Administrateur --> A5
+A4 ..> A5 : <<include>>
+A6 ..> A5 : <<extend>>
+@enduml
+
+
+########################################################################
+# 2. DIAGRAMMES DE PROCESSUS / FLUX DE TRAVAIL (Mermaid)
+########################################################################
+
+------------------------------------------------------------------------
+2.1 Processus d'authentification
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    A[Utilisateur saisit identifiant + mot de passe] --> B{Identifiants valides ?}
+    B -- Non --> C[Incrémenter compteur d'échecs]
+    C --> D{Nombre d'échecs > seuil ?}
+    D -- Oui --> E[Verrouiller le compte temporairement]
+    D -- Non --> F[Afficher message d'erreur]
+    B -- Oui --> G[Créer la session / token]
+    G --> H{Rôle utilisateur ?}
+    H -- Administrateur --> I[Redirection Dashboard Admin]
+    H -- Caissier --> J[Redirection Module Caisse]
+```
+
+------------------------------------------------------------------------
+2.2 Processus de vente (module Caisse)
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    A[Caissier recherche/scanne un article] --> B[Ajout au panier]
+    B --> C{Autre article ?}
+    C -- Oui --> A
+    C -- Non --> D[Calcul sous-total et TVA]
+    D --> E{Remise applicable ?}
+    E -- Oui --> F[Application de la remise selon permission]
+    E -- Non --> G[Calcul du total TTC]
+    F --> G
+    G --> H[Sélection du mode de paiement]
+    H --> I[Validation de la vente]
+    I --> J{Transaction OK ?}
+    J -- Non --> K[Rollback complet - aucune donnée modifiée]
+    J -- Oui --> L[Création vente + lignes de vente]
+    L --> M[Déduction automatique du stock]
+    M --> N[Génération de la facture numérotée]
+    N --> O[Écriture dans audit_logs]
+    O --> P[Impression / envoi du ticket]
+```
+
+------------------------------------------------------------------------
+2.3 Processus de retour / annulation
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    A[Recherche de la facture d'origine] --> B{Facture trouvée ?}
+    B -- Non --> C[Message: facture introuvable]
+    B -- Oui --> D[Sélection des lignes et quantités à retourner]
+    D --> E{Retour total ou partiel ?}
+    E -- Total --> F[Calcul du montant total à rembourser]
+    E -- Partiel --> G[Calcul du montant partiel à rembourser]
+    F --> H{Permission suffisante ?}
+    G --> H
+    H -- Non --> I[Demande de validation par un administrateur]
+    H -- Oui --> J[Validation du retour]
+    J --> K[Réintégration de la quantité au stock]
+    K --> L[Génération de l'avoir / facture rectificative]
+    L --> M[Écriture dans audit_logs]
+```
+
+------------------------------------------------------------------------
+2.4 Processus de gestion de stock (entrée / sortie / ajustement)
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    A[Sélection de l'article concerné] --> B{Type de mouvement}
+    B -- Entrée --> C[Saisie quantité reçue + fournisseur]
+    B -- Sortie --> D[Saisie quantité sortie + motif]
+    B -- Ajustement --> E[Saisie nouvelle quantité + justification]
+    C --> F[Mise à jour du stock]
+    D --> F
+    E --> F
+    F --> G[Enregistrement du mouvement dans stock_movements]
+    G --> H{Stock résultant < seuil d'alerte ?}
+    H -- Oui --> I[Déclenchement d'une alerte visuelle Dashboard]
+    H -- Non --> J[Fin du processus]
+    I --> J
+```
+
+------------------------------------------------------------------------
+2.5 Processus d'inventaire
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    A[Administrateur démarre un nouvel inventaire] --> B[Extraction des quantités théoriques]
+    B --> C[Saisie des quantités réellement constatées]
+    C --> D[Calcul automatique des écarts]
+    D --> E{Écart détecté ?}
+    E -- Oui --> F[Saisie d'une justification]
+    E -- Non --> G[Aucune action requise]
+    F --> H[Validation de l'inventaire par l'administrateur]
+    G --> H
+    H --> I[Génération des mouvements d'ajustement de stock]
+    I --> J[Écriture dans audit_logs]
+```
+
+------------------------------------------------------------------------
+2.6 Cycle de vie global de l'application
+------------------------------------------------------------------------
+```mermaid
+flowchart TD
+    ADMIN[Administrateur] --> ART[Gestion Articles / Catégories]
+    ADMIN --> STK[Gestion Stock]
+    ADMIN --> USR[Gestion Utilisateurs]
+    ART --> CAISSE[Module Caisse]
+    STK --> CAISSE
+    CAISSE --> VENTE[Vente]
+    VENTE --> STK2[Mise à jour Stock]
+    VENTE --> FACT[Facture]
+    VENTE --> PAY[Paiement]
+    VENTE -.-> RET[Retour éventuel]
+    RET --> STK2
+    STK2 --> MVT[Historique des mouvements]
+    MVT --> DASH[Dashboard]
+    FACT --> DASH
+```
+
+
+########################################################################
+# 3. MODÉLISATION TECHNIQUE DE LA BASE DE DONNÉES
+########################################################################
+
+------------------------------------------------------------------------
+3.1 Modèle Conceptuel / Diagramme entité-relation (Mermaid erDiagram)
+------------------------------------------------------------------------
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : possede
+    USERS ||--o{ SALES : effectue
+    USERS ||--o{ STOCK_MOVEMENTS : realise
+    USERS ||--o{ RETURNS : traite
+    USERS ||--o{ AUDIT_LOGS : genere
+
+    CATEGORIES ||--o{ PRODUCTS : classe
+    SUPPLIERS ||--o{ PRODUCTS : fournit
+    SUPPLIERS ||--o{ STOCK_MOVEMENTS : concerne
+
+    PRODUCTS ||--o{ SALE_ITEMS : est_vendu
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : subit
+    PRODUCTS ||--o{ RETURN_ITEMS : est_retourne
+    PRODUCTS ||--o{ INVENTORY_ITEMS : est_compte
+
+    SALES ||--|{ SALE_ITEMS : contient
+    SALES ||--o| INVOICES : genere
+    SALES ||--o{ RETURNS : peut_avoir
+    SALES ||--o{ PAYMENTS : est_reglee_par
+
+    RETURNS ||--|{ RETURN_ITEMS : contient
+
+    INVENTORY ||--|{ INVENTORY_ITEMS : contient
+
+    ROLES {
+        int id PK
+        string nom
+        text description
+    }
+
+    USERS {
+        int id PK
+        string nom
+        string email
+        string mot_de_passe_hash
+        int role_id FK
+        boolean actif
+        datetime date_creation
+    }
+
+    CATEGORIES {
+        int id PK
+        string nom
+        string couleur_icone
+        boolean actif
+    }
+
+    SUPPLIERS {
+        int id PK
+        string nom
+        string telephone
+        string adresse
+        string email
+        text informations_complementaires
+    }
+
+    PRODUCTS {
+        int id PK
+        string reference
+        string code_barre
+        string designation
+        int categorie_id FK
+        int fournisseur_id FK
+        text description
+        decimal prix_achat
+        decimal prix_vente
+        decimal taux_tva
+        int quantite_stock
+        int seuil_alerte
+        string unite_mesure
+        boolean actif
+        datetime date_creation
+        datetime date_modification
+    }
+
+    STOCK_MOVEMENTS {
+        int id PK
+        int product_id FK
+        string type_mouvement
+        int quantite
+        int quantite_resultante
+        int user_id FK
+        int fournisseur_id FK
+        string reference_liee
+        text motif
+        datetime date_mouvement
+    }
+
+    SALES {
+        int id PK
+        int user_id FK
+        decimal montant_total_ht
+        decimal montant_tva
+        decimal montant_total_ttc
+        decimal remise
+        string statut
+        datetime date_vente
+    }
+
+    SALE_ITEMS {
+        int id PK
+        int sale_id FK
+        int product_id FK
+        int quantite
+        decimal prix_unitaire_ht
+        decimal taux_tva
+        decimal montant_ligne
+    }
+
+    RETURNS {
+        int id PK
+        int sale_id FK
+        int user_id FK
+        decimal montant_rembourse
+        string statut
+        datetime date_retour
+    }
+
+    RETURN_ITEMS {
+        int id PK
+        int return_id FK
+        int product_id FK
+        int quantite_retournee
+        decimal montant_ligne
+    }
+
+    INVOICES {
+        int id PK
+        int sale_id FK
+        string numero_facture
+        decimal montant_ht
+        decimal montant_tva
+        decimal montant_ttc
+        datetime date_emission
+    }
+
+    PAYMENTS {
+        int id PK
+        int sale_id FK
+        string mode_paiement
+        decimal montant
+        datetime date_paiement
+    }
+
+    INVENTORY {
+        int id PK
+        int user_id FK
+        string statut
+        datetime date_debut
+        datetime date_validation
+    }
+
+    INVENTORY_ITEMS {
+        int id PK
+        int inventory_id FK
+        int product_id FK
+        int quantite_theorique
+        int quantite_constatee
+        int ecart
+        text justification
+    }
+
+    SETTINGS {
+        int id PK
+        string cle
+        string valeur
+    }
+
+    AUDIT_LOGS {
+        int id PK
+        int user_id FK
+        string action
+        string module
+        string objet_concerne
+        string adresse_ip
+        datetime date_action
+    }
+```
+
+------------------------------------------------------------------------
+3.2 Script DDL SQL prévisionnel (MySQL / MariaDB)
+------------------------------------------------------------------------
+```sql
+CREATE TABLE roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(50) NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    mot_de_passe_hash VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    actif BOOLEAN DEFAULT TRUE,
+    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    couleur_icone VARCHAR(20),
+    actif BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE suppliers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(150) NOT NULL,
+    telephone VARCHAR(30),
+    adresse VARCHAR(255),
+    email VARCHAR(150),
+    informations_complementaires TEXT
+);
+
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reference VARCHAR(50) NOT NULL UNIQUE,
+    code_barre VARCHAR(50),
+    designation VARCHAR(150) NOT NULL,
+    categorie_id INT,
+    fournisseur_id INT,
+    description TEXT,
+    prix_achat DECIMAL(10,2) NOT NULL,
+    prix_vente DECIMAL(10,2) NOT NULL,
+    taux_tva DECIMAL(5,2) DEFAULT 20.00,
+    quantite_stock INT DEFAULT 0,
+    seuil_alerte INT DEFAULT 5,
+    unite_mesure VARCHAR(20),
+    actif BOOLEAN DEFAULT TRUE,
+    date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
+    date_modification DATETIME ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (categorie_id) REFERENCES categories(id),
+    FOREIGN KEY (fournisseur_id) REFERENCES suppliers(id)
+);
+
+CREATE TABLE stock_movements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    type_mouvement ENUM('entree','sortie','retour','ajustement') NOT NULL,
+    quantite INT NOT NULL,
+    quantite_resultante INT NOT NULL,
+    user_id INT NOT NULL,
+    fournisseur_id INT,
+    reference_liee VARCHAR(100),
+    motif TEXT,
+    date_mouvement DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (fournisseur_id) REFERENCES suppliers(id)
+);
+
+CREATE TABLE sales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    montant_total_ht DECIMAL(10,2) NOT NULL,
+    montant_tva DECIMAL(10,2) NOT NULL,
+    montant_total_ttc DECIMAL(10,2) NOT NULL,
+    remise DECIMAL(10,2) DEFAULT 0,
+    statut ENUM('validee','annulee') DEFAULT 'validee',
+    date_vente DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE sale_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantite INT NOT NULL,
+    prix_unitaire_ht DECIMAL(10,2) NOT NULL,
+    taux_tva DECIMAL(5,2) NOT NULL,
+    montant_ligne DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (sale_id) REFERENCES sales(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE returns (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id INT NOT NULL,
+    user_id INT NOT NULL,
+    montant_rembourse DECIMAL(10,2) NOT NULL,
+    statut ENUM('en_attente','valide') DEFAULT 'en_attente',
+    date_retour DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE return_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    return_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantite_retournee INT NOT NULL,
+    montant_ligne DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (return_id) REFERENCES returns(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE invoices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id INT NOT NULL,
+    numero_facture VARCHAR(50) NOT NULL UNIQUE,
+    montant_ht DECIMAL(10,2) NOT NULL,
+    montant_tva DECIMAL(10,2) NOT NULL,
+    montant_ttc DECIMAL(10,2) NOT NULL,
+    date_emission DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id)
+);
+
+CREATE TABLE payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id INT NOT NULL,
+    mode_paiement ENUM('especes','carte','mobile','autre') NOT NULL,
+    montant DECIMAL(10,2) NOT NULL,
+    date_paiement DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id)
+);
+
+CREATE TABLE inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    statut ENUM('en_cours','valide') DEFAULT 'en_cours',
+    date_debut DATETIME DEFAULT CURRENT_TIMESTAMP,
+    date_validation DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE inventory_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    inventory_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantite_theorique INT NOT NULL,
+    quantite_constatee INT NOT NULL,
+    ecart INT NOT NULL,
+    justification TEXT,
+    FOREIGN KEY (inventory_id) REFERENCES inventory(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+CREATE TABLE settings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cle VARCHAR(100) NOT NULL UNIQUE,
+    valeur VARCHAR(255)
+);
+
+CREATE TABLE audit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    action VARCHAR(100) NOT NULL,
+    module VARCHAR(100) NOT NULL,
+    objet_concerne VARCHAR(150),
+    adresse_ip VARCHAR(45),
+    date_action DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
+------------------------------------------------------------------------
+3.3 Diagramme de séquence technique — Validation d'une vente (Mermaid)
+------------------------------------------------------------------------
+```mermaid
+sequenceDiagram
+    participant C as Caissier (Frontend)
+    participant API as API REST (PHP)
+    participant DB as Base de données
+
+    C->>API: POST /api/sales (panier, paiement)
+    API->>API: Validation des données
+    API->>DB: BEGIN TRANSACTION
+    API->>DB: INSERT INTO sales
+    API->>DB: INSERT INTO sale_items
+    API->>DB: UPDATE products (deduction stock)
+    API->>DB: INSERT INTO stock_movements
+    API->>DB: INSERT INTO invoices
+    API->>DB: INSERT INTO payments
+    API->>DB: INSERT INTO audit_logs
+    alt Toutes les opérations réussissent
+        API->>DB: COMMIT
+        API-->>C: 201 Created + facture générée
+    else Une opération échoue
+        API->>DB: ROLLBACK
+        API-->>C: 409/500 Erreur - aucune donnée modifiée
+    end
+```
+
+========================================================================
+FIN DU FICHIER
+========================================================================
