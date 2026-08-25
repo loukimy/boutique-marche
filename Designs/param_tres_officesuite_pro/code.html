@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Paramètres - AdminSuite</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-surface": "#191c1e",
+                      "surface-container-highest": "#e1e2e4",
+                      "surface-bright": "#f8f9fb",
+                      "outline": "#72787f",
+                      "surface-container-high": "#e7e8ea",
+                      "tertiary-fixed": "#cbe6ff",
+                      "on-error": "#ffffff",
+                      "on-primary-container": "#92c0e9",
+                      "on-tertiary-container": "#9bc0e0",
+                      "primary-fixed-dim": "#9dcbf4",
+                      "inverse-on-surface": "#f0f1f3",
+                      "on-primary-fixed": "#001e31",
+                      "secondary-container": "#8fcdfe",
+                      "surface-dim": "#d9dadc",
+                      "on-secondary-container": "#005782",
+                      "primary-fixed": "#cce5ff",
+                      "on-tertiary": "#ffffff",
+                      "on-background": "#191c1e",
+                      "surface-container-low": "#f3f4f6",
+                      "background": "#f8f9fb",
+                      "tertiary-container": "#2a4f6a",
+                      "secondary": "#19648f",
+                      "surface-tint": "#326286",
+                      "tertiary": "#0e3852",
+                      "error-container": "#ffdad6",
+                      "error": "#ba1a1a",
+                      "surface-container": "#edeef0",
+                      "surface-variant": "#e1e2e4",
+                      "primary-container": "#1b4f72",
+                      "primary": "#003857",
+                      "on-surface-variant": "#41474e",
+                      "inverse-surface": "#2e3132",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-fixed-variant": "#004b71",
+                      "surface": "#f8f9fb",
+                      "on-primary-fixed-variant": "#154b6d",
+                      "outline-variant": "#c1c7cf",
+                      "on-error-container": "#93000a",
+                      "on-secondary-fixed": "#001e30",
+                      "on-tertiary-fixed-variant": "#244a65",
+                      "inverse-primary": "#9dcbf4",
+                      "on-tertiary-fixed": "#001e30",
+                      "secondary-fixed-dim": "#8fcdfe",
+                      "tertiary-fixed-dim": "#a6cbeb",
+                      "on-secondary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed": "#cbe6ff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "gutter": "16px",
+                      "toolbar-height": "48px",
+                      "ribbon-height": "92px",
+                      "container-padding": "24px"
+              },
+              "fontFamily": {
+                      "title-md": [
+                              "Inter"
+                      ],
+                      "headline": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "display": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "title-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "display": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        body { background-color: #F5F6F8; }
+        .input-focus:focus-within {
+            border-color: #1B4F72 !important;
+            box-shadow: 0 0 0 2px #EAF3F8 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-on-surface font-body-md flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest border-b border-outline-variant w-full">
+<div class="flex justify-between items-center w-full px-gutter h-toolbar-height max-w-[1600px] mx-auto">
+<div class="flex items-center gap-6">
+<span class="font-display text-display text-primary">AdminSuite</span>
+<nav class="flex items-center gap-4">
+<a class="text-on-surface-variant pb-1 font-title-md text-title-md hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80" href="#">Users</a>
+<a class="text-on-surface-variant pb-1 font-title-md text-title-md hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80" href="#">Roles</a>
+<a class="text-on-surface-variant pb-1 font-title-md text-title-md hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80" href="#">Audit Logs</a>
+<a class="text-primary border-b-2 border-primary font-bold pb-1 font-title-md text-title-md hover:bg-surface-container-low transition-colors cursor-pointer active:opacity-80" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:flex items-center">
+<span class="material-symbols-outlined absolute left-2 text-outline" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="pl-8 pr-3 py-1 bg-surface border border-outline-variant rounded-DEFAULT text-body-sm focus:outline-none focus:border-primary-container input-focus transition-all w-64" placeholder="Search..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:bg-surface-container-low rounded-DEFAULT transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button class="p-1 hover:bg-surface-container-low rounded-DEFAULT transition-colors text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help_outline</span>
+</button>
+<img alt="Administrator Profile" class="w-8 h-8 rounded-full border border-outline-variant object-cover ml-2" data-alt="A small, professional headshot of an administrator in a corporate setting, looking forward, well-lit, simple background. The image should fit within a small circular avatar frame, conveying authority and reliability." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4fn2zP3HMWYaNXCwcoOlbrJnJURPdAuKtZ6oEyZz8L2z_9uWc1_1A2TEJGXvr0quI0RNcd14pXqeHHVSyHOujZ9H0_s5LZngwxDGl-XZ2uKYJB0jmxC4wUsJUlgPStJXiboTR0VRb5TE7NFiav6hJTgu1gNrJnBz3lugjDNOoYBezbX9FB9jfeN1wMVwxCBxH1yjgPC5uQHJbv4jur8E1TdTGOd6_BRoM4YCUoGZnUYet2UlZTj9w"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-[1600px] mx-auto px-container-padding py-6 flex flex-col gap-6">
+<!-- Header -->
+<div class="flex justify-between items-end">
+<div>
+<h1 class="font-headline text-headline text-on-surface mb-2">Paramètres de l'application</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Gérez la configuration globale, la facturation et les accès.</p>
+</div>
+<button class="bg-primary-container text-on-primary hover:bg-primary px-4 py-2 rounded-[6px] font-label-md text-label-md flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">save</span>
+                Enregistrer les modifications
+            </button>
+</div>
+<!-- Tabs Navigation -->
+<div class="border-b border-outline-variant mt-2 flex gap-6">
+<button class="pb-3 border-b-[3px] border-primary-container text-primary-container font-title-md text-title-md font-bold px-1" onclick="switchTab('boutique')">Boutique</button>
+<button class="pb-3 border-b-[3px] border-transparent text-on-surface-variant hover:text-on-surface font-title-md text-title-md px-1 transition-colors" onclick="switchTab('facturation')">Facturation</button>
+<button class="pb-3 border-b-[3px] border-transparent text-on-surface-variant hover:text-on-surface font-title-md text-title-md px-1 transition-colors" onclick="switchTab('securite')">Sécurité</button>
+<button class="pb-3 border-b-[3px] border-transparent text-on-surface-variant hover:text-on-surface font-title-md text-title-md px-1 transition-colors" onclick="switchTab('roles')">Rôles &amp; permissions</button>
+</div>
+<!-- Tab Content: Boutique -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[8px] p-6 shadow-sm mt-4 grid grid-cols-1 md:grid-cols-3 gap-8" id="tab-boutique">
+<div class="col-span-1 md:col-span-2 flex flex-col gap-5">
+<h2 class="font-title-md text-title-md border-b border-[#D9DEE5] pb-2 mb-2">Informations Générales</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Raison sociale</label>
+<input class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest" type="text" value="OfficeSuite Pro Inc."/>
+</div>
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">ICE (Identifiant Commun de l'Entreprise)</label>
+<input class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest" type="text" value="001234567890000"/>
+</div>
+</div>
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Adresse</label>
+<textarea class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest resize-none" rows="3">123 Avenue des Champs-Élysées, 75008 Paris, France</textarea>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Devise par défaut</label>
+<select class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest appearance-none">
+<option>EUR (€)</option>
+<option>USD ($)</option>
+<option>MAD (DH)</option>
+</select>
+</div>
+</div>
+</div>
+<div class="col-span-1 flex flex-col gap-5 border-l border-[#D9DEE5] pl-8">
+<h2 class="font-title-md text-title-md border-b border-[#D9DEE5] pb-2 mb-2">Identité Visuelle</h2>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Logo de l'entreprise</label>
+<div class="border-2 border-dashed border-[#D9DEE5] rounded-[6px] bg-surface p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-outline text-[32px] mb-2">cloud_upload</span>
+<p class="font-body-sm text-body-sm text-center text-on-surface-variant">Glissez-déposez un fichier ou cliquez pour parcourir.</p>
+<p class="font-label-sm text-label-sm text-outline mt-1">PNG, JPG (Max. 2MB)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab Content: Facturation (Hidden by default) -->
+<div class="hidden bg-surface-container-lowest border border-[#D9DEE5] rounded-[8px] p-6 shadow-sm mt-4 flex flex-col gap-5 w-full md:w-1/2" id="tab-facturation">
+<h2 class="font-title-md text-title-md border-b border-[#D9DEE5] pb-2 mb-2">Configuration de Facturation</h2>
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Taux de TVA par défaut (%)</label>
+<input class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest w-32" type="number" value="20"/>
+</div>
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Format de numérotation des factures</label>
+<input class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest font-mono" type="text" value="FA-{YYYY}-{MM}-{0000}"/>
+</div>
+<div class="flex flex-col gap-1 input-focus">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Préfixe des avoirs</label>
+<input class="border border-[#D9DEE5] rounded-[6px] px-3 py-2 font-body-sm text-body-sm focus:outline-none bg-surface-container-lowest w-32" type="text" value="AV-"/>
+</div>
+</div>
+</main>
+<script>
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.getElementById('tab-boutique').classList.add('hidden');
+            document.getElementById('tab-facturation').classList.add('hidden');
+            
+            // Show selected tab (only boutique and facturation are implemented for this demo)
+            if(tabId === 'boutique' || tabId === 'facturation') {
+                 document.getElementById('tab-' + tabId).classList.remove('hidden');
+                 document.getElementById('tab-' + tabId).classList.add('grid');
+                 if(tabId === 'facturation') document.getElementById('tab-facturation').classList.remove('grid'); // adjust flex/grid
+            }
+
+            // Update tab button styles (simplified for demo)
+            const buttons = document.querySelectorAll('.border-b-\\[3px\\]');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-primary-container', 'text-primary-container', 'font-bold');
+                btn.classList.add('border-transparent', 'text-on-surface-variant');
+            });
+            
+            // Find clicked button and style it active
+            event.currentTarget.classList.remove('border-transparent', 'text-on-surface-variant');
+            event.currentTarget.classList.add('border-primary-container', 'text-primary-container', 'font-bold');
+        }
+    </script>
+</body></html>

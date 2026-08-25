@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OfficeSuite Pro - Factures</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#005782",
+                        "on-primary-fixed": "#001e31",
+                        "outline-variant": "#c1c7cf",
+                        "surface-container-high": "#e7e8ea",
+                        "error": "#ba1a1a",
+                        "inverse-primary": "#9dcbf4",
+                        "primary-fixed": "#cce5ff",
+                        "on-primary-container": "#92c0e9",
+                        "on-background": "#191c1e",
+                        "on-secondary-fixed": "#001e30",
+                        "tertiary-fixed": "#cbe6ff",
+                        "surface-dim": "#d9dadc",
+                        "surface-variant": "#e1e2e4",
+                        "primary-fixed-dim": "#9dcbf4",
+                        "on-surface-variant": "#41474e",
+                        "tertiary": "#0e3852",
+                        "surface-container-low": "#f3f4f6",
+                        "surface-container": "#edeef0",
+                        "secondary": "#19648f",
+                        "outline": "#72787f",
+                        "on-tertiary-fixed-variant": "#244a65",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-secondary-fixed-variant": "#004b71",
+                        "inverse-on-surface": "#f0f1f3",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#2a4f6a",
+                        "secondary-fixed": "#cbe6ff",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#326286",
+                        "on-primary": "#ffffff",
+                        "primary": "#003857",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#8fcdfe",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#f8f9fb",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#a6cbeb",
+                        "surface": "#f8f9fb",
+                        "on-surface": "#191c1e",
+                        "inverse-surface": "#2e3132",
+                        "on-tertiary-fixed": "#001e30",
+                        "primary-container": "#1b4f72",
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#8fcdfe",
+                        "on-tertiary-container": "#9bc0e0",
+                        "on-primary-fixed-variant": "#154b6d",
+                        "background": "#f8f9fb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "ribbon-height": "92px",
+                        "gutter": "16px",
+                        "container-padding": "24px",
+                        "unit": "4px",
+                        "toolbar-height": "48px"
+                    },
+                    "fontFamily": {
+                        "display": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline": ["Inter"],
+                        "label-md": ["Inter"],
+                        "title-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "headline": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "title-md": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-sm h-screen flex flex-col overflow-hidden">
+<!-- Level 1 (Top Bar) -->
+<header class="bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between px-container-padding h-toolbar-height w-full max-w-[1600px] mx-auto z-10 shrink-0">
+<div class="flex items-center gap-gutter">
+<span class="font-headline text-headline text-primary">OfficeSuite Pro</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+<input class="pl-8 pr-3 py-1.5 border border-outline-variant rounded-DEFAULT text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none bg-surface w-64 transition-shadow" placeholder="Recherche globale..." type="text"/>
+</div>
+<button class="p-1 hover:bg-surface-container-low rounded-full transition-colors duration-150 text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant shrink-0">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A professional headshot of a corporate employee in a light blue collared shirt. The background is a clean, well-lit modern office space. The lighting is soft and natural, suggesting a daytime corporate environment. The image is crisp, high-resolution, and perfectly suited for an enterprise software user avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6Szd8iDKyOUYA5fBjoWBEuzMiR16G-4Gn7XLBcWRKhJPVh4ImVDDlEHiDl05edMrj4fwDW7aZraZZnq9IOkigRiPzP10E5D-i_T5V4zQWQ8neMMSLM4JzJ2ctHDnKWIU8AjENugFdY0ueddh35T23Z3X-Oa1FcKHqmw9tu688eOnIJaItCVFhP6yVRlQ8bj1fVbvyOhzKh3ja5sr3g-1jlGtDazebVJq7yh4HmMeII_-vWHWMcCcn"/>
+</div>
+</div>
+</header>
+<!-- Level 2 (Main Ribbon - Navigation) -->
+<nav class="bg-surface-container-lowest border-b border-outline-variant flex items-center gap-gutter px-container-padding h-8 w-full max-w-[1600px] mx-auto shrink-0">
+<button class="font-label-md text-label-md text-on-surface-variant pb-1 hover:text-primary transition-all duration-200">File</button>
+<button class="font-label-md text-label-md text-on-surface-variant pb-1 hover:text-primary transition-all duration-200">Home</button>
+<button class="font-label-md text-label-md text-on-surface-variant pb-1 hover:text-primary transition-all duration-200">Items</button>
+<button class="font-label-md text-label-md text-on-surface-variant pb-1 hover:text-primary transition-all duration-200">POS</button>
+<button class="font-label-md text-label-md text-primary font-bold border-b-[3px] border-primary pb-1 transition-all duration-200">Invoices</button>
+<button class="font-label-md text-label-md text-on-surface-variant pb-1 hover:text-primary transition-all duration-200">Returns</button>
+</nav>
+<!-- Level 3 (Contextual Tool Ribbon) -->
+<div class="bg-surface-container-lowest border-b border-outline-variant flex items-center gap-8 px-container-padding h-ribbon-height w-full max-w-[1600px] mx-auto shrink-0 shadow-sm z-0">
+<!-- Facture Group -->
+<div class="flex items-start gap-1 h-full py-2">
+<button class="flex flex-col items-center justify-center gap-1 min-w-[72px] h-full hover:bg-surface-container-high rounded-lg transition-colors px-2">
+<span class="material-symbols-outlined text-[24px] text-primary-container" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm text-on-surface text-center leading-tight">Nouvelle<br/>Facture</span>
+</button>
+<div class="w-px h-full bg-outline-variant mx-1"></div>
+<button class="flex flex-col items-center justify-center gap-1 min-w-[64px] h-full hover:bg-surface-container-high rounded-lg transition-colors px-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" data-icon="print">print</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Imprimer</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 min-w-[64px] h-full hover:bg-surface-container-high rounded-lg transition-colors px-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" data-icon="picture_as_pdf">picture_as_pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Exporter PDF</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-1 min-w-[72px] h-full hover:bg-surface-container-high rounded-lg transition-colors px-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant text-center leading-tight">Générer<br/>avoir</span>
+</button>
+<div class="w-px h-full bg-outline-variant mx-1"></div>
+</div>
+<div class="flex-1 flex justify-end items-center h-full">
+<button class="bg-primary-container text-on-primary hover:bg-primary px-4 py-2 rounded-DEFAULT font-label-md text-label-md transition-colors shadow-sm">
+               Open POS
+           </button>
+</div>
+</div>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-hidden flex max-w-[1600px] mx-auto w-full p-container-padding gap-gutter">
+<!-- Left Panel: Invoice List (70%) -->
+<div class="flex-1 flex flex-col min-w-0 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+<!-- Filters -->
+<div class="p-3 border-b border-outline-variant bg-surface-bright flex flex-wrap gap-3 items-center">
+<div class="relative max-w-[200px] flex-1 min-w-[150px]">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 border border-outline-variant rounded-[6px] text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none bg-white" placeholder="Numéro facture..." type="text"/>
+</div>
+<select class="py-1.5 pl-3 pr-8 border border-outline-variant rounded-[6px] text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none bg-white min-w-[140px]">
+<option value="">Tous les types</option>
+<option value="facture">Facture</option>
+<option value="avoir">Avoir</option>
+<option value="rectificative">Rectificative</option>
+</select>
+<div class="flex items-center gap-2">
+<input class="py-1.5 px-3 border border-outline-variant rounded-[6px] text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none bg-white text-on-surface-variant" type="date"/>
+<span class="text-on-surface-variant text-body-sm">au</span>
+<input class="py-1.5 px-3 border border-outline-variant rounded-[6px] text-body-sm focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-none bg-white text-on-surface-variant" type="date"/>
+</div>
+<button class="ml-auto px-3 py-1.5 bg-white border border-outline-variant rounded-[6px] text-on-surface text-label-md font-label-md hover:bg-surface-container-low transition-colors flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+                    Filtrer
+                </button>
+</div>
+<!-- Table Container -->
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse whitespace-nowrap">
+<thead class="bg-surface-container-low sticky top-0 z-10 border-b border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<tr>
+<th class="px-4 py-3 font-semibold w-12 text-center border-r border-outline-variant/50">
+<input class="rounded-[2px] border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50">Numéro</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50">Date</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50">Type</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50">Caissier</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50 text-right">Montant TTC</th>
+<th class="px-4 py-3 font-semibold border-r border-outline-variant/50">Paiement</th>
+<th class="px-4 py-3 font-semibold">Statut</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 font-body-sm text-on-surface bg-white">
+<!-- Active Row Example -->
+<tr class="hover:bg-[#EAF3F8] bg-[#EAF3F8]/50 transition-colors cursor-pointer group">
+<td class="px-4 py-2 text-center border-r border-outline-variant/50">
+<input class="rounded-[2px] border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+</td>
+<td class="px-4 py-2 font-medium border-r border-outline-variant/50 relative">
+<div class="absolute left-0 top-0 bottom-0 w-[3px] bg-primary-container"></div>
+                                FAC-23-1049
+                            </td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">24/10/2023 14:32</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Facture</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">J. Dupont</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-right font-medium">1 450,00 €</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">CB</td>
+<td class="px-4 py-2">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px] icon-filled">check_circle</span>
+<span>Payée</span>
+</div>
+</td>
+</tr>
+<!-- Standard Row -->
+<tr class="hover:bg-[#EAF3F8] transition-colors cursor-pointer border-l-[3px] border-transparent">
+<td class="px-4 py-2 text-center border-r border-outline-variant/50">
+<input class="rounded-[2px] border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+</td>
+<td class="px-4 py-2 font-medium border-r border-outline-variant/50">FAC-23-1048</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">24/10/2023 11:15</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Facture</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">M. Martin</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-right font-medium">320,50 €</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Espèces</td>
+<td class="px-4 py-2">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px] icon-filled">check_circle</span>
+<span>Payée</span>
+</div>
+</td>
+</tr>
+<!-- Avoir Row -->
+<tr class="hover:bg-[#EAF3F8] transition-colors cursor-pointer border-l-[3px] border-transparent">
+<td class="px-4 py-2 text-center border-r border-outline-variant/50">
+<input class="rounded-[2px] border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+</td>
+<td class="px-4 py-2 font-medium border-r border-outline-variant/50">AVR-23-0042</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">23/10/2023 09:45</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Avoir</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">J. Dupont</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-right font-medium text-error">- 150,00 €</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">-</td>
+<td class="px-4 py-2">
+<div class="flex items-center gap-1.5 text-outline">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Avoir</span>
+</div>
+</td>
+</tr>
+<!-- Pending Row -->
+<tr class="hover:bg-[#EAF3F8] transition-colors cursor-pointer border-l-[3px] border-transparent">
+<td class="px-4 py-2 text-center border-r border-outline-variant/50">
+<input class="rounded-[2px] border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+</td>
+<td class="px-4 py-2 font-medium border-r border-outline-variant/50">FAC-23-1047</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">22/10/2023 16:20</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Facture</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-on-surface-variant">L. Bernard</td>
+<td class="px-4 py-2 border-r border-outline-variant/50 text-right font-medium">890,00 €</td>
+<td class="px-4 py-2 border-r border-outline-variant/50">Virement</td>
+<td class="px-4 py-2">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>En attente</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="border-t border-outline-variant bg-surface-bright p-2 flex justify-between items-center text-label-sm text-on-surface-variant">
+<span>Total: 142 factures</span>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:bg-surface-container-low rounded-DEFAULT border border-transparent hover:border-outline-variant transition-all disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-2">Page 1 sur 5</span>
+<button class="p-1 hover:bg-surface-container-low rounded-DEFAULT border border-transparent hover:border-outline-variant transition-all">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Panel: Invoice Detail (30%) -->
+<div class="w-[35%] min-w-[320px] max-w-[480px] bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden">
+<!-- Detail Header -->
+<div class="p-4 border-b border-outline-variant bg-surface-bright flex flex-col gap-3 shrink-0">
+<div class="flex justify-between items-start">
+<div>
+<h2 class="font-title-md text-title-md font-semibold text-primary-container">FAC-23-1049</h2>
+<div class="text-label-sm text-on-surface-variant flex items-center gap-2 mt-1">
+<span>24/10/2023</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Facture</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-1.5 bg-white border border-outline-variant rounded-[6px] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm" title="Imprimer">
+<span class="material-symbols-outlined text-[18px]" data-icon="print">print</span>
+</button>
+<button class="p-1.5 bg-white border border-outline-variant rounded-[6px] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm" title="Exporter PDF">
+<span class="material-symbols-outlined text-[18px]" data-icon="picture_as_pdf">picture_as_pdf</span>
+</button>
+</div>
+</div>
+<div class="bg-white border border-outline-variant rounded-lg p-3 text-body-sm mt-2">
+<div class="font-semibold text-on-surface">OfficeSuite Pro SARL</div>
+<div class="text-on-surface-variant mt-1">14 Avenue des Affaires, 75008 Paris</div>
+<div class="text-on-surface-variant">ICE: 123456789012345</div>
+</div>
+</div>
+<!-- Detail Line Items -->
+<div class="flex-1 overflow-auto bg-white">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead class="bg-surface-container-low sticky top-0 border-b border-outline-variant font-label-sm text-on-surface-variant">
+<tr>
+<th class="px-3 py-2 font-medium">Désignation</th>
+<th class="px-2 py-2 font-medium text-right w-12">Qté</th>
+<th class="px-2 py-2 font-medium text-right w-20">PU HT</th>
+<th class="px-3 py-2 font-medium text-right w-24">Total TTC</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<tr class="hover:bg-[#EAF3F8]/50">
+<td class="px-3 py-2">
+<div class="font-medium text-on-surface">Licence Premium Annuelle</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">TVA 20% (36,00 €)</div>
+</td>
+<td class="px-2 py-2 text-right">2</td>
+<td class="px-2 py-2 text-right">180,00 €</td>
+<td class="px-3 py-2 text-right font-medium">432,00 €</td>
+</tr>
+<tr class="hover:bg-[#EAF3F8]/50">
+<td class="px-3 py-2">
+<div class="font-medium text-on-surface">Formation Utilisateurs</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">TVA 20% (100,00 €)</div>
+</td>
+<td class="px-2 py-2 text-right">1</td>
+<td class="px-2 py-2 text-right">500,00 €</td>
+<td class="px-3 py-2 text-right font-medium">600,00 €</td>
+</tr>
+<tr class="hover:bg-[#EAF3F8]/50">
+<td class="px-3 py-2">
+<div class="font-medium text-on-surface">Support Technique VIP</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">TVA 20% (58,00 €)</div>
+</td>
+<td class="px-2 py-2 text-right">1</td>
+<td class="px-2 py-2 text-right">290,00 €</td>
+<td class="px-3 py-2 text-right font-medium">348,00 €</td>
+</tr>
+<tr class="hover:bg-[#EAF3F8]/50">
+<td class="px-3 py-2">
+<div class="font-medium text-on-surface">Migration de données</div>
+<div class="text-[10px] text-on-surface-variant mt-0.5">TVA 20% (11,67 €)</div>
+</td>
+<td class="px-2 py-2 text-right">1</td>
+<td class="px-2 py-2 text-right">58,33 €</td>
+<td class="px-3 py-2 text-right font-medium">70,00 €</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Detail Totals -->
+<div class="border-t border-outline-variant bg-surface-bright p-4 shrink-0">
+<div class="flex flex-col gap-2 text-body-sm text-on-surface-variant">
+<div class="flex justify-between items-center">
+<span>Total HT</span>
+<span>1 208,33 €</span>
+</div>
+<div class="flex justify-between items-center">
+<span>Total TVA (20%)</span>
+<span>241,67 €</span>
+</div>
+<div class="w-full h-px bg-outline-variant my-1"></div>
+<div class="flex justify-between items-center font-headline text-headline text-primary-container mt-1">
+<span>Total TTC</span>
+<span>1 450,00 €</span>
+</div>
+</div>
+<div class="mt-4 flex gap-2">
+<button class="flex-1 bg-white border border-outline-variant py-2 rounded-DEFAULT font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors text-center shadow-sm">
+                        Voir détails
+                    </button>
+<button class="flex-1 bg-primary-container text-on-primary py-2 rounded-DEFAULT font-label-md text-label-md hover:bg-primary transition-colors text-center shadow-sm">
+                        Renvoyer par email
+                    </button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

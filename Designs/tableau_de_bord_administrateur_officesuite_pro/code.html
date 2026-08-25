@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard Administrateur - OfficeSuite Pro</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary-fixed-variant": "#244a65",
+                        "on-surface-variant": "#41474e",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#f8f9fb",
+                        "tertiary-fixed": "#cbe6ff",
+                        "tertiary-fixed-dim": "#a6cbeb",
+                        "surface-tint": "#326286",
+                        "surface-container-low": "#f3f4f6",
+                        "surface-variant": "#e1e2e4",
+                        "surface-container-highest": "#e1e2e4",
+                        "primary": "#003857",
+                        "on-secondary": "#ffffff",
+                        "background": "#f8f9fb",
+                        "on-background": "#191c1e",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#001e30",
+                        "surface-container-high": "#e7e8ea",
+                        "on-primary-fixed": "#001e31",
+                        "on-primary-fixed-variant": "#154b6d",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#2e3132",
+                        "inverse-primary": "#9dcbf4",
+                        "primary-fixed": "#cce5ff",
+                        "tertiary": "#0e3852",
+                        "surface-container": "#edeef0",
+                        "inverse-on-surface": "#f0f1f3",
+                        "primary-container": "#1b4f72",
+                        "outline-variant": "#c1c7cf",
+                        "on-primary-container": "#92c0e9",
+                        "tertiary-container": "#2a4f6a",
+                        "error": "#ba1a1a",
+                        "secondary-fixed": "#cbe6ff",
+                        "secondary-fixed-dim": "#8fcdfe",
+                        "primary-fixed-dim": "#9dcbf4",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#8fcdfe",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-tertiary-container": "#9bc0e0",
+                        "on-secondary-fixed-variant": "#004b71",
+                        "secondary": "#19648f",
+                        "outline": "#72787f",
+                        "surface-dim": "#d9dadc",
+                        "surface": "#f8f9fb",
+                        "on-surface": "#191c1e",
+                        "on-secondary-container": "#005782"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "toolbar-height": "48px",
+                        "container-padding": "24px",
+                        "ribbon-height": "92px"
+                    },
+                    fontFamily: {
+                        "body-sm": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display": ["Inter"],
+                        "headline": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "title-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+                        "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+                        "display": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "headline": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "label-sm": ["11px", { lineHeight: "14px", fontWeight: "500" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "title-md": ["16px", { lineHeight: "20px", fontWeight: "500" }]
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- Top Navigation Level 1 -->
+<header class="bg-surface border-b border-outline-variant w-full">
+<div class="flex flex-col w-full max-w-[1600px] mx-auto px-gutter h-toolbar-height justify-center">
+<div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="work">work</span>
+<h1 class="text-title-md font-title-md font-bold text-primary">OfficeSuite Pro</h1>
+<!-- Search Bar on left -->
+<div class="ml-8 relative hidden md:block w-64">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]" data-icon="search">search</span>
+<input class="w-full h-8 pl-8 pr-3 bg-surface-container-low border border-outline-variant rounded focus:border-primary-container focus:ring-2 focus:ring-surface-container-high transition-all text-body-sm text-on-surface placeholder:text-on-surface-variant outline-none" placeholder="Rechercher..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:bg-surface-container-low p-1 rounded transition-colors relative group">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full hidden"></span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-container-low p-1 rounded transition-colors group">
+<span class="material-symbols-outlined" data-icon="apps">apps</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden cursor-pointer ml-2">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="A small, professional headshot of an executive in a modern office environment, high resolution, corporate style, bright lighting, neutral background, 8k, realistic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz2OAcuE3RuaQfI0iXokETh2pwVf2SsJnE95oskWP3nkfshok9Y3sI6OFtJvycX7HhibmRAVAAFpYH0zOc1OYksvOGw_kKquLLrsl71obt7w-ngklUAaBRZwfsqNujAE1UTlQo7wBgKo1AGMwWZvD2Nz01j1RoOEXi6jEMvib-vNJVdU6TcRPIlfQWLG47DI_kw_ag2klM0b4hbNpT_ZX6TDSbYhge3fCCaMwjYApY1X3pcDcHndOU"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Top Navigation Level 2 -->
+<nav class="bg-surface border-b border-outline-variant w-full overflow-x-auto hidden md:block">
+<div class="flex items-center space-x-6 w-full max-w-[1600px] mx-auto px-gutter h-toolbar-height">
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="h-4 w-px bg-outline-variant mx-2"></div>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">File</a>
+<a class="text-primary border-b-[3px] border-primary pb-2 font-bold text-label-md font-label-md mt-2" href="#">Home</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Items</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">POS</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Stock</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Invoices</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Returns</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Users</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Reports</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors pb-2 text-label-md font-label-md mt-2" href="#">Settings</a>
+</div>
+</nav>
+<!-- Contextual Ribbon Level 3 -->
+<div class="bg-surface-container-lowest border-b border-outline-variant w-full">
+<div class="flex items-center space-x-8 w-full max-w-[1600px] mx-auto px-gutter h-ribbon-height py-2 overflow-x-auto">
+<button class="flex flex-col items-center justify-center p-2 space-y-1 cursor-pointer hover:bg-surface-container-highest rounded-lg text-on-surface-variant hover:text-on-surface transition-colors min-w-[64px]">
+<span class="material-symbols-outlined text-[20px]" data-icon="refresh">refresh</span>
+<span class="text-label-sm font-label-sm">Refresh</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 space-y-1 cursor-pointer hover:bg-surface-container-highest rounded-lg text-on-surface-variant hover:text-on-surface transition-colors min-w-[64px]">
+<span class="material-symbols-outlined text-[20px]" data-icon="filter_list">filter_list</span>
+<span class="text-label-sm font-label-sm">Filter</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 space-y-1 cursor-pointer hover:bg-surface-container-highest rounded-lg text-on-surface-variant hover:text-on-surface transition-colors min-w-[64px]">
+<span class="material-symbols-outlined text-[20px]" data-icon="ios_share">ios_share</span>
+<span class="text-label-sm font-label-sm">Export</span>
+</button>
+</div>
+</div>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1600px] mx-auto px-gutter py-container-padding grid grid-cols-1 md:grid-cols-12 gap-4">
+<!-- KPI Row -->
+<div class="md:col-span-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface-variant mb-1">Chiffre d'affaires</span>
+<span class="text-display font-display text-primary-container">€12,450.00 HT</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-1">€14,940.00 TTC</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface-variant mb-1">Ventes du jour</span>
+<span class="text-display font-display text-primary-container">42</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface-variant mb-1">Panier moyen</span>
+<span class="text-display font-display text-primary-container">€296.43</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface-variant mb-1">Valeur du stock</span>
+<span class="text-display font-display text-primary-container">€184,200.00</span>
+</div>
+</div>
+<!-- Main Data Grid Area -->
+<div class="md:col-span-8 flex flex-col gap-4">
+<!-- Chart Container -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<h2 class="text-headline font-headline text-on-surface mb-4">Évolution des ventes (30 jours)</h2>
+<div class="w-full h-64 border border-outline-variant bg-surface rounded flex items-center justify-center relative overflow-hidden">
+<!-- Placeholder for chart, using simple CSS shapes to mimic a line chart -->
+<svg class="w-full h-full p-4" preserveaspectratio="none" viewbox="0 0 100 50">
+<path d="M0 40 Q 10 30 20 35 T 40 25 T 60 20 T 80 10 T 100 5" fill="none" stroke="#1b4f72" stroke-width="0.5"></path>
+<path d="M0 50 L 0 40 Q 10 30 20 35 T 40 25 T 60 20 T 80 10 T 100 5 L 100 50 Z" fill="url(#gradient)" opacity="0.1"></path>
+<defs>
+<lineargradient id="gradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#1b4f72"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<!-- Table: Stock Low/Rupture -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-4 border-b border-outline-variant">
+<h2 class="text-headline font-headline text-on-surface">Produits en stock faible / rupture</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface">
+<tr>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant">Statut</th>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant">SKU</th>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant">Produit</th>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant text-right">Qté</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors">
+<td class="p-3 border-b border-outline-variant border-l-[3px] border-l-error">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="error">error</span>
+                                        Rupture
+                                    </div>
+</td>
+<td class="p-3 border-b border-outline-variant text-on-surface-variant">ITM-0014</td>
+<td class="p-3 border-b border-outline-variant">Chaise Ergonomique PRO</td>
+<td class="p-3 border-b border-outline-variant text-right font-medium">0</td>
+</tr>
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors">
+<td class="p-3 border-b border-outline-variant border-l-[3px] border-l-[#F59E0B]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="warning">warning</span>
+                                        Faible
+                                    </div>
+</td>
+<td class="p-3 border-b border-outline-variant text-on-surface-variant">ITM-0089</td>
+<td class="p-3 border-b border-outline-variant">Bureau Assis-Debout 120cm</td>
+<td class="p-3 border-b border-outline-variant text-right font-medium">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Sidebar Grid Area -->
+<div class="md:col-span-4 flex flex-col gap-4">
+<!-- Table: Payment Methods -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-4 border-b border-outline-variant">
+<h2 class="text-title-md font-title-md text-on-surface">Répartition paiements</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface hidden">
+<tr>
+<th>Méthode</th>
+<th>Montant</th>
+<th>%</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors border-b border-outline-variant">
+<td class="p-3">CB</td>
+<td class="p-3 text-right">€10,500.00</td>
+<td class="p-3 text-right text-on-surface-variant">84%</td>
+</tr>
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors border-b border-outline-variant">
+<td class="p-3">Espèces</td>
+<td class="p-3 text-right">€1,200.00</td>
+<td class="p-3 text-right text-on-surface-variant">10%</td>
+</tr>
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors">
+<td class="p-3">Chèque</td>
+<td class="p-3 text-right">€750.00</td>
+<td class="p-3 text-right text-on-surface-variant">6%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Table: Top Sellers -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-4 border-b border-outline-variant">
+<h2 class="text-title-md font-title-md text-on-surface">Produits les plus vendus</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface">
+<tr>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant w-8">#</th>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant">Nom</th>
+<th class="p-3 text-label-md font-label-md text-on-surface-variant border-b border-outline-variant text-right">Qté</th>
+</tr>
+</thead>
+<tbody class="text-body-sm font-body-sm">
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors border-b border-outline-variant">
+<td class="p-3 text-on-surface-variant">1</td>
+<td class="p-3">Ramette Papier A4 500f</td>
+<td class="p-3 text-right font-medium">145</td>
+</tr>
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors border-b border-outline-variant">
+<td class="p-3 text-on-surface-variant">2</td>
+<td class="p-3">Stylo Bille Bleu (Boîte 50)</td>
+<td class="p-3 text-right font-medium">89</td>
+</tr>
+<tr class="hover:bg-primary-fixed-dim/20 transition-colors">
+<td class="p-3 text-on-surface-variant">3</td>
+<td class="p-3">Classeur Levier A4 Noir</td>
+<td class="p-3 text-right font-medium">62</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</body></html>

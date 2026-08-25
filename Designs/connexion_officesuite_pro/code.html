@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OfficeSuite Pro - Connexion</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#72787f",
+                        "on-secondary-fixed-variant": "#004b71",
+                        "surface-container-high": "#e7e8ea",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#cce5ff",
+                        "on-tertiary-fixed-variant": "#244a65",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "surface-bright": "#f8f9fb",
+                        "error": "#ba1a1a",
+                        "background": "#f8f9fb",
+                        "surface": "#f8f9fb",
+                        "tertiary-container": "#2a4f6a",
+                        "inverse-primary": "#9dcbf4",
+                        "on-primary": "#ffffff",
+                        "tertiary-fixed": "#cbe6ff",
+                        "surface-container-low": "#f3f4f6",
+                        "on-background": "#191c1e",
+                        "on-secondary-fixed": "#001e30",
+                        "primary-container": "#1b4f72",
+                        "on-primary-fixed-variant": "#154b6d",
+                        "secondary-fixed": "#cbe6ff",
+                        "secondary-fixed-dim": "#8fcdfe",
+                        "on-tertiary-fixed": "#001e30",
+                        "on-primary-fixed": "#001e31",
+                        "secondary-container": "#8fcdfe",
+                        "surface-dim": "#d9dadc",
+                        "inverse-surface": "#2e3132",
+                        "tertiary": "#0e3852",
+                        "outline-variant": "#c1c7cf",
+                        "primary": "#003857",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#a6cbeb",
+                        "on-secondary-container": "#005782",
+                        "surface-variant": "#e1e2e4",
+                        "inverse-on-surface": "#f0f1f3",
+                        "on-primary-container": "#92c0e9",
+                        "on-tertiary-container": "#9bc0e0",
+                        "surface-container-highest": "#e1e2e4",
+                        "surface-tint": "#326286",
+                        "primary-fixed-dim": "#9dcbf4",
+                        "surface-container": "#edeef0",
+                        "secondary": "#19648f",
+                        "on-surface-variant": "#41474e",
+                        "custom-bg": "#F5F6F8",
+                        "custom-border": "#D9DEE5",
+                        "custom-text": "#202124",
+                        "custom-button": "#1B4F72",
+                        "custom-button-hover": "#236A96",
+                        "custom-gray": "#5F6368"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem",
+                        "card": "8px",
+                        "input": "6px"
+                    },
+                    "spacing": {
+                        "container-padding": "24px",
+                        "ribbon-height": "92px",
+                        "unit": "4px",
+                        "toolbar-height": "48px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "title-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline": ["Inter"],
+                        "display": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "title-md": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "headline": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "display": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-custom-bg min-h-screen flex flex-col justify-center relative font-body-md text-on-surface">
+<!-- TopNavBar (Medium) - Suppressed for Login Screen -->
+<!-- Content: Empty due to "Automatic Suppression" rule for Linear/Transactional screens -->
+<main class="flex-grow flex items-center justify-center p-gutter relative z-10">
+<!-- Login Card -->
+<div class="w-full max-w-md bg-surface-container-lowest border border-custom-border rounded-card shadow-sm p-8">
+<!-- Logo area -->
+<div class="flex justify-center mb-6">
+<!-- Using TopNavBar small logo style as anchor -->
+<div class="text-title-md font-title-md font-bold text-primary dark:text-primary-fixed flex items-center space-x-2">
+<span class="material-symbols-outlined" data-icon="business_center" style="font-variation-settings: 'FILL' 1;">business_center</span>
+<span>OfficeSuite Pro</span>
+</div>
+</div>
+<h1 class="text-headline font-headline text-custom-text mb-6 text-center">Connexion</h1>
+<form action="#" class="space-y-4" method="POST">
+<div>
+<label class="block text-body-sm font-body-sm text-on-surface-variant mb-1" for="identifier">Identifiant ou email</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-custom-border rounded-input text-body-md font-body-md text-on-surface focus:outline-none focus:border-custom-button focus:ring-2 focus:ring-[#EAF3F8] transition-all" id="identifier" name="identifier" required="" type="text"/>
+</div>
+<div>
+<label class="block text-body-sm font-body-sm text-on-surface-variant mb-1" for="password">Mot de passe</label>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-custom-border rounded-input text-body-md font-body-md text-on-surface focus:outline-none focus:border-custom-button focus:ring-2 focus:ring-[#EAF3F8] transition-all" id="password" name="password" required="" type="password"/>
+</div>
+<!-- Error Message Placeholder -->
+<div class="text-error text-body-sm font-body-sm mt-1" id="error-message">
+                    Identifiant ou mot de passe incorrect
+                </div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex items-center">
+<input class="h-4 w-4 rounded border-custom-border text-custom-button focus:ring-custom-button bg-surface-container-lowest" id="remember-me" name="remember-me" type="checkbox"/>
+<label class="ml-2 block text-body-sm font-body-sm text-on-surface-variant" for="remember-me">
+                            Se souvenir de moi
+                        </label>
+</div>
+<div class="text-sm">
+<a class="font-body-sm font-medium text-custom-button hover:text-custom-button-hover transition-colors" href="#">
+                            Mot de passe oublié ?
+                        </a>
+</div>
+</div>
+<div class="pt-2">
+<button class="w-full flex justify-center py-2 px-4 border border-transparent rounded-input shadow-sm text-title-md font-title-md font-medium text-on-primary bg-custom-button hover:bg-custom-button-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-custom-button transition-colors" type="submit">
+                        Se connecter
+                    </button>
+</div>
+</form>
+</div>
+</main>
+<!-- Footer -->
+<footer class="absolute bottom-0 w-full p-4 text-center z-0">
+<p class="text-label-sm font-label-sm text-custom-gray">Version 2.4.0</p>
+</footer>
+<script>
+        // Simple script to toggle error visibility for demonstration
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.querySelector('form');
+            const errorMsg = document.getElementById('error-message');
+            
+            // Initially hide error
+            errorMsg.style.display = 'none';
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Simulate an error on submit
+                errorMsg.style.display = 'block';
+            });
+            
+            // Hide error when user types
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    errorMsg.style.display = 'none';
+                });
+            });
+        });
+    </script>
+</body></html>

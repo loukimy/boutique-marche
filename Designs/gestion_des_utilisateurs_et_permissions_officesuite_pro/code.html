@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>User Management &amp; Permissions - AdminSuite</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#f0f1f3",
+                    "surface-tint": "#326286",
+                    "surface-container": "#edeef0",
+                    "secondary-container": "#8fcdfe",
+                    "on-secondary-fixed-variant": "#004b71",
+                    "surface-bright": "#f8f9fb",
+                    "background": "#f8f9fb",
+                    "on-tertiary-fixed-variant": "#244a65",
+                    "on-primary-container": "#92c0e9",
+                    "error": "#ba1a1a",
+                    "inverse-surface": "#2e3132",
+                    "surface": "#f8f9fb",
+                    "primary-container": "#1b4f72",
+                    "on-secondary-container": "#005782",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-highest": "#e1e2e4",
+                    "secondary-fixed-dim": "#8fcdfe",
+                    "on-secondary-fixed": "#001e30",
+                    "surface-container-low": "#f3f4f6",
+                    "surface-dim": "#d9dadc",
+                    "primary-fixed-dim": "#9dcbf4",
+                    "outline": "#72787f",
+                    "tertiary-fixed-dim": "#a6cbeb",
+                    "on-surface": "#191c1e",
+                    "tertiary-container": "#2a4f6a",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#9dcbf4",
+                    "on-primary-fixed-variant": "#154b6d",
+                    "tertiary-fixed": "#cbe6ff",
+                    "secondary": "#19648f",
+                    "on-tertiary-fixed": "#001e30",
+                    "primary-fixed": "#cce5ff",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed": "#001e31",
+                    "primary": "#003857",
+                    "surface-container-high": "#e7e8ea",
+                    "secondary-fixed": "#cbe6ff",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#191c1e",
+                    "on-error-container": "#93000a",
+                    "on-error": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-container": "#9bc0e0",
+                    "on-surface-variant": "#41474e",
+                    "tertiary": "#0e3852",
+                    "surface-variant": "#e1e2e4",
+                    "outline-variant": "#c1c7cf"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "unit": "4px",
+                    "ribbon-height": "92px",
+                    "container-padding": "24px",
+                    "toolbar-height": "48px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "display": ["Inter"],
+                    "label-md": ["Inter"],
+                    "headline": ["Inter"],
+                    "title-md": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}],
+                    "display": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "title-md": ["16px", {"lineHeight": "20px", "fontWeight": "500"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F5F6F8;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D9DEE5;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #c1c7cf;
+        }
+        .table-row-hover:hover {
+            background-color: #EAF3F8 !important;
+        }
+        .status-active {
+            border-left: 3px solid #1B4F72;
+        }
+        .status-locked {
+            border-left: 3px solid #72787f;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col m-0 p-0 overflow-x-hidden">
+<!-- TopNavBar (Level 1) -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface text-primary dark:text-primary-fixed border-b border-outline-variant w-full relative z-20 top-0">
+<div class="flex justify-between items-center w-full px-gutter h-toolbar-height max-w-[1600px] mx-auto">
+<!-- Brand & Search -->
+<div class="flex items-center space-x-6">
+<span class="font-display text-display text-primary dark:text-primary-fixed cursor-pointer">AdminSuite</span>
+<div class="relative w-64 hidden sm:block">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-8 pr-3 py-1 bg-surface-container-low border border-outline-variant rounded-DEFAULT text-body-sm focus:border-primary-container focus:ring-2 focus:ring-[#EAF3F8] outline-none transition-all h-[28px]" placeholder="Recherche..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center space-x-4 h-full">
+<a aria-current="page" class="text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed font-bold pb-1 cursor-pointer active:opacity-80 font-title-md text-title-md h-full flex items-center pt-1" href="#">Users</a>
+<a class="text-on-surface-variant dark:text-surface-variant pb-1 cursor-pointer hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors active:opacity-80 font-title-md text-title-md h-full flex items-center pt-1" href="#">Roles</a>
+<a class="text-on-surface-variant dark:text-surface-variant pb-1 cursor-pointer hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors active:opacity-80 font-title-md text-title-md h-full flex items-center pt-1" href="#">Audit Logs</a>
+<a class="text-on-surface-variant dark:text-surface-variant pb-1 cursor-pointer hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors active:opacity-80 font-title-md text-title-md h-full flex items-center pt-1" href="#">Settings</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center space-x-3">
+<button aria-label="notifications" class="p-1 rounded-DEFAULT hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors text-on-surface-variant cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="help_outline" class="p-1 rounded-DEFAULT hover:bg-surface-container-low dark:hover:bg-surface-container transition-colors text-on-surface-variant cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant overflow-hidden cursor-pointer ml-2">
+<img alt="Administrator Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a middle-aged female corporate administrator with dark hair, wearing a navy blue blazer. Bright, even lighting against a neutral white background. Clean, modern corporate aesthetic. 8k resolution, high detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSa8cc7EjgVGH0hxfdSPjQCrz1Wdq0wlIi9deH3a9GkEeWPc1y4floFV0UjIzlSOpGdEvj-_1bsXXbO6gfLhmVsOvekhTDtrUaEugXREVU0HeRihzEXMq7aWLxrZuwxKPOAhvfeFljcBG3IcKjuAtICC95RhAYCfwIIM0vLG46XKv5q7RTjYGvhhvp9X8fpoQSNBKtpiNqS1jK1NMG2zlwItLkl9OflD1mez2LHhrPtpX7AdV02nJn"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Contextual Ribbon (Level 2 & 3) -->
+<div class="bg-surface dark:bg-surface-dim border-b border-outline-variant w-full relative z-10">
+<div class="flex flex-col w-full max-w-[1600px] mx-auto">
+<!-- Ribbon Top: Headline -->
+<div class="flex items-center justify-between px-gutter py-3">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-on-surface text-[24px]" data-icon="group">group</span>
+<h1 class="font-headline text-headline text-on-surface dark:text-inverse-on-surface">User Management</h1>
+</div>
+<!-- Trailing Primary/Secondary Actions (Module Level) -->
+<div class="flex items-center space-x-2">
+<button class="bg-surface-container-lowest text-on-surface border border-outline-variant px-3 py-1.5 rounded-[6px] font-label-md text-label-md hover:bg-surface-container-low transition-colors h-[32px] flex items-center justify-center">Export CSV</button>
+<button class="bg-primary-container text-on-primary px-3 py-1.5 rounded-[6px] font-label-md text-label-md hover:bg-surface-tint transition-colors h-[32px] flex items-center justify-center border border-transparent shadow-sm">Create User</button>
+</div>
+</div>
+<!-- Ribbon Bottom: Contextual Tools -->
+<div class="flex items-center px-gutter pb-2 space-x-6 overflow-x-auto custom-scrollbar">
+<!-- Tool Group: Utilisateur -->
+<div class="flex flex-col justify-end">
+<div class="flex items-center space-x-1 pb-1">
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-primary-container">person_add</span>
+<span class="font-label-sm text-label-sm group-hover:text-primary-container">Nouveau</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-primary-container">edit</span>
+<span class="font-label-sm text-label-sm group-hover:text-primary-container">Modifier</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-error">person_off</span>
+<span class="font-label-sm text-label-sm group-hover:text-error">Désactiver</span>
+</button>
+</div>
+<div class="text-[10px] text-outline text-center w-full uppercase tracking-wider border-t border-outline-variant pt-1 mt-1">Utilisateur</div>
+</div>
+<div class="h-10 w-px bg-outline-variant self-end mb-4 mx-2"></div>
+<!-- Tool Group: Actions (from JSON) -->
+<div class="flex flex-col justify-end">
+<div class="flex items-center space-x-1 pb-1">
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-primary-container" data-icon="filter_list">filter_list</span>
+<span class="font-label-sm text-label-sm group-hover:text-primary-container">Filtrer</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-primary-container" data-icon="refresh">refresh</span>
+<span class="font-label-sm text-label-sm group-hover:text-primary-container">Actualiser</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-[6px] hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-all text-on-surface-variant min-w-[64px] group">
+<span class="material-symbols-outlined text-[20px] mb-1 group-hover:text-error" data-icon="delete">delete</span>
+<span class="font-label-sm text-label-sm group-hover:text-error">Supprimer</span>
+</button>
+</div>
+<div class="text-[10px] text-outline text-center w-full uppercase tracking-wider border-t border-outline-variant pt-1 mt-1">Vue</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content Area -->
+<main class="flex-grow w-full max-w-[1600px] mx-auto p-container-padding flex flex-col gap-6 overflow-hidden">
+<!-- Section 1: User List -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[8px] flex flex-col overflow-hidden shadow-sm">
+<div class="px-4 py-3 border-b border-outline-variant bg-surface-container-lowest flex justify-between items-center">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Liste des Utilisateurs</h2>
+<div class="flex items-center text-body-sm text-on-surface-variant">
+<span>1 - 4 sur 4</span>
+</div>
+</div>
+<div class="overflow-x-auto custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low text-on-surface font-label-md text-label-md border-b border-outline-variant">
+<tr>
+<th class="py-2.5 px-4 font-semibold w-12">
+<input class="rounded-[4px] border-outline-variant text-primary-container focus:ring-primary-container w-4 h-4 cursor-pointer" type="checkbox"/>
+</th>
+<th class="py-2.5 px-4 font-semibold">Nom</th>
+<th class="py-2.5 px-4 font-semibold">Identifiant/Email</th>
+<th class="py-2.5 px-4 font-semibold">Rôle</th>
+<th class="py-2.5 px-4 font-semibold">Statut</th>
+<th class="py-2.5 px-4 font-semibold">Dernière connexion</th>
+<th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="text-body-sm text-on-surface divide-y divide-outline-variant bg-surface-container-lowest">
+<!-- User 1 -->
+<tr class="table-row-hover transition-colors cursor-default">
+<td class="py-2 px-4 w-12 relative status-active">
+<input class="rounded-[4px] border-outline-variant text-primary-container focus:ring-primary-container w-4 h-4 cursor-pointer ml-[1px]" type="checkbox"/>
+</td>
+<td class="py-2 px-4 font-medium">Jean Dupont</td>
+<td class="py-2 px-4 text-on-surface-variant">j.dupont@entreprise.com</td>
+<td class="py-2 px-4">Administrateur</td>
+<td class="py-2 px-4">
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Actif</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant">24/10/2023 08:30</td>
+<td class="py-2 px-4 text-right">
+<div class="flex justify-end space-x-2">
+<button class="text-outline hover:text-primary-container transition-colors" title="Modifier">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="text-outline hover:text-error transition-colors" title="Désactiver">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User 2 -->
+<tr class="table-row-hover transition-colors cursor-default">
+<td class="py-2 px-4 w-12 relative status-active">
+<input class="rounded-[4px] border-outline-variant text-primary-container focus:ring-primary-container w-4 h-4 cursor-pointer ml-[1px]" type="checkbox"/>
+</td>
+<td class="py-2 px-4 font-medium">Marie Martin</td>
+<td class="py-2 px-4 text-on-surface-variant">m.martin@entreprise.com</td>
+<td class="py-2 px-4">Caissier</td>
+<td class="py-2 px-4">
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Actif</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant">24/10/2023 07:45</td>
+<td class="py-2 px-4 text-right">
+<div class="flex justify-end space-x-2">
+<button class="text-outline hover:text-primary-container transition-colors" title="Modifier">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="text-outline hover:text-error transition-colors" title="Désactiver">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User 3 -->
+<tr class="table-row-hover transition-colors cursor-default bg-surface-bright">
+<td class="py-2 px-4 w-12 relative status-locked">
+<input class="rounded-[4px] border-outline-variant text-primary-container focus:ring-primary-container w-4 h-4 cursor-pointer ml-[1px]" type="checkbox"/>
+</td>
+<td class="py-2 px-4 font-medium text-outline">Luc Bernard</td>
+<td class="py-2 px-4 text-outline">l.bernard@entreprise.com</td>
+<td class="py-2 px-4 text-outline">Caissier</td>
+<td class="py-2 px-4">
+<div class="flex items-center space-x-1.5 text-outline">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Verrouillé</span>
+</div>
+</td>
+<td class="py-2 px-4 text-outline">15/09/2023 18:20</td>
+<td class="py-2 px-4 text-right">
+<div class="flex justify-end space-x-2">
+<button class="text-outline hover:text-primary-container transition-colors" title="Modifier">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="text-outline hover:text-primary-container transition-colors" title="Activer">
+<span class="material-symbols-outlined text-[18px]">lock_open</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User 4 -->
+<tr class="table-row-hover transition-colors cursor-default">
+<td class="py-2 px-4 w-12 relative status-active">
+<input class="rounded-[4px] border-outline-variant text-primary-container focus:ring-primary-container w-4 h-4 cursor-pointer ml-[1px]" type="checkbox"/>
+</td>
+<td class="py-2 px-4 font-medium">Sophie Petit</td>
+<td class="py-2 px-4 text-on-surface-variant">s.petit@entreprise.com</td>
+<td class="py-2 px-4">Administrateur</td>
+<td class="py-2 px-4">
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Actif</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant">23/10/2023 14:15</td>
+<td class="py-2 px-4 text-right">
+<div class="flex justify-end space-x-2">
+<button class="text-outline hover:text-primary-container transition-colors" title="Modifier">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="text-outline hover:text-error transition-colors" title="Désactiver">
+<span class="material-symbols-outlined text-[18px]">person_off</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Section 2: Permissions Matrix (RBAC) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-[8px] flex flex-col overflow-hidden shadow-sm flex-grow">
+<div class="px-4 py-3 border-b border-outline-variant bg-surface-container-lowest flex justify-between items-center">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Matrice des Permissions</h2>
+<button class="bg-surface-container-lowest text-on-surface border border-outline-variant px-3 py-1 rounded-[6px] font-label-md text-label-md hover:bg-surface-container-low transition-colors h-[28px] flex items-center justify-center">Sauvegarder les modifications</button>
+</div>
+<div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-grow">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low text-on-surface font-label-md text-label-md border-b border-outline-variant sticky top-0 z-10">
+<tr>
+<th class="py-2.5 px-4 font-semibold border-r border-outline-variant bg-surface-container-low min-w-[200px]">Modules / Permissions</th>
+<th class="py-2.5 px-4 font-semibold text-center border-r border-outline-variant bg-surface-container-low min-w-[120px]">Administrateur</th>
+<th class="py-2.5 px-4 font-semibold text-center bg-surface-container-low min-w-[120px]">Caissier</th>
+</tr>
+</thead>
+<tbody class="text-body-sm text-on-surface divide-y divide-outline-variant bg-surface-container-lowest">
+<!-- Group 1: Point de Vente -->
+<tr class="bg-surface-bright">
+<td class="py-1.5 px-4 font-semibold text-outline text-label-sm uppercase tracking-wider" colspan="3">Point de Vente</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Vente (Création)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Retour marchandise</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Appliquer Remise (&gt;10%)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<!-- Group 2: Gestion des Stocks -->
+<tr class="bg-surface-bright">
+<td class="py-1.5 px-4 font-semibold text-outline text-label-sm uppercase tracking-wider border-t border-outline-variant" colspan="3">Gestion des Stocks</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Stock_modifier (Ajustement)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Inventaire (Saisie)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Inventaire (Validation)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<!-- Group 3: Catalogue -->
+<tr class="bg-surface-bright">
+<td class="py-1.5 px-4 font-semibold text-outline text-label-sm uppercase tracking-wider border-t border-outline-variant" colspan="3">Catalogue</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Articles_gerer (Créer/Modifier)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+<tr class="table-row-hover transition-colors">
+<td class="py-2 px-4 border-r border-outline-variant">Articles_prix (Modifier tarif)</td>
+<td class="py-2 px-4 text-center border-r border-outline-variant">
+<input checked="" class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+<td class="py-2 px-4 text-center">
+<input class="rounded-[4px] border-outline-variant text-[#1B4F72] focus:ring-[#1B4F72] w-4 h-4 cursor-pointer bg-transparent" type="checkbox"/>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</body></html>

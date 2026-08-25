@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OfficeSuite Pro - Retour Client</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#005782",
+                      "on-secondary-fixed-variant": "#004b71",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-container": "#8fcdfe",
+                      "primary-container": "#1b4f72",
+                      "tertiary": "#0e3852",
+                      "on-secondary-fixed": "#001e30",
+                      "inverse-surface": "#2e3132",
+                      "on-secondary": "#ffffff",
+                      "on-primary-fixed": "#001e31",
+                      "on-tertiary-fixed-variant": "#244a65",
+                      "on-primary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "surface-variant": "#e1e2e4",
+                      "error": "#ba1a1a",
+                      "surface-tint": "#326286",
+                      "on-surface": "#191c1e",
+                      "on-primary-container": "#92c0e9",
+                      "surface-container": "#edeef0",
+                      "secondary": "#19648f",
+                      "on-background": "#191c1e",
+                      "on-tertiary-container": "#9bc0e0",
+                      "surface-container-highest": "#e1e2e4",
+                      "primary": "#003857",
+                      "primary-fixed-dim": "#9dcbf4",
+                      "on-tertiary-fixed": "#001e30",
+                      "secondary-fixed-dim": "#8fcdfe",
+                      "on-error": "#ffffff",
+                      "outline": "#72787f",
+                      "tertiary-fixed": "#cbe6ff",
+                      "on-surface-variant": "#41474e",
+                      "primary-fixed": "#cce5ff",
+                      "background": "#f8f9fb",
+                      "surface-dim": "#d9dadc",
+                      "surface-bright": "#f8f9fb",
+                      "surface-container-high": "#e7e8ea",
+                      "outline-variant": "#c1c7cf",
+                      "tertiary-container": "#2a4f6a",
+                      "surface-container-low": "#f3f4f6",
+                      "secondary-fixed": "#cbe6ff",
+                      "inverse-primary": "#9dcbf4",
+                      "on-primary-fixed-variant": "#154b6d",
+                      "inverse-on-surface": "#f0f1f3",
+                      "tertiary-fixed-dim": "#a6cbeb",
+                      "on-tertiary": "#ffffff",
+                      "surface": "#f8f9fb"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "container-padding": "24px",
+                      "unit": "4px",
+                      "gutter": "16px",
+                      "ribbon-height": "92px",
+                      "toolbar-height": "48px"
+              },
+              "fontFamily": {
+                      "display": [
+                              "Inter"
+                      ],
+                      "title-md": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "headline": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "display": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-sm": [
+                              "11px",
+                              {
+                                      "lineHeight": "14px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline": [
+                              "18px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "18px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+            },
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased h-screen flex flex-col overflow-hidden">
+<!-- Top Navigation Level 1 (Global) -->
+<header class="bg-surface-container-lowest border-b border-outline-variant w-full z-10 flex-shrink-0 flex items-center justify-between px-container-padding h-toolbar-height max-w-[1600px] mx-auto">
+<div class="font-headline text-headline text-primary">OfficeSuite Pro</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors duration-150">notifications</span>
+<img alt="User profile" class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A professional corporate headshot of a business user in a modern office environment, high key lighting, crisp focus, institutional corporate style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO1wD7vH0dipPg3Y06MkBPs2zXHIrubTPtd_jnCF0pB2d2u04szrcpIYUwjrSLp-4mw5bIW_fYr078xT6guCc1kIGhmeJVX53loZnrNCFrF5PIlbumA3K_DWEK2eEN9tH_ydUkEf5vBRwA7T02zlC3Fg9GU5dNWKvowjj_3x3tn-ix6wpfUhOMMiCAAu3HiTuPY9GHXM3q3yNYAqbXDXqdwRDTJ4aR5D7YH1Pxbdw_Frw_c7QmtfPl"/>
+</div>
+</header>
+<!-- Top Navigation Level 2 (Main Ribbon) -->
+<nav class="bg-surface-container-lowest border-b border-outline-variant w-full flex-shrink-0 z-0">
+<div class="flex items-center gap-gutter px-container-padding h-8 w-full max-w-[1600px] mx-auto">
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 pb-1" href="#">File</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 pb-1" href="#">Home</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 pb-1" href="#">Items</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 pb-1" href="#">POS</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 pb-1" href="#">Invoices</a>
+<a class="text-primary font-label-md text-label-md font-bold border-b-[3px] border-primary pb-1 transition-all duration-200" href="#">Returns</a>
+</div>
+</nav>
+<!-- Top Navigation Level 3 (Contextual Tool Ribbon) -->
+<div class="bg-surface-container-lowest border-b border-outline-variant w-full flex-shrink-0">
+<div class="flex items-center gap-8 px-container-padding h-ribbon-height w-full max-w-[1600px] mx-auto">
+<!-- Tool Group 1 -->
+<div class="flex items-center gap-2 border-r border-outline-variant pr-8 h-full py-4">
+<button class="flex flex-col items-center justify-center text-primary font-bold font-label-sm text-label-sm hover:bg-surface-container-high rounded-lg p-2 transition-all duration-100 scale-95 w-16 h-full">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span>New Return</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-lg p-2 transition-all duration-100 scale-95 w-16 h-full">
+<span class="material-symbols-outlined mb-1">search</span>
+<span>Search</span>
+</button>
+</div>
+<!-- Tool Group 2 -->
+<div class="flex items-center gap-2 pr-8 h-full py-4">
+<button class="flex flex-col items-center justify-center text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high rounded-lg p-2 transition-all duration-100 scale-95 w-20 h-full">
+<span class="material-symbols-outlined mb-1">print</span>
+<span>Print Label</span>
+</button>
+</div>
+<div class="flex-grow"></div>
+<!-- Trailing Action -->
+<button class="bg-primary-container text-on-primary font-label-md text-label-md px-4 py-2 rounded flex items-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">point_of_sale</span>
+                Open POS
+            </button>
+</div>
+</div>
+<!-- Main Content Canvas -->
+<main class="flex-grow overflow-auto p-container-padding w-full max-w-[1600px] mx-auto">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm flex flex-col gap-8 max-w-4xl mx-auto mt-4">
+<div>
+<h1 class="font-display text-display text-primary mb-2">Traitement d'un Retour Client</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Veuillez suivre les étapes ci-dessous pour enregistrer le retour de marchandise.</p>
+</div>
+<!-- Step 1: Recherche de la facture -->
+<section class="flex gap-4">
+<div class="flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-on-surface border border-outline-variant">1</div>
+<div class="flex-grow">
+<h2 class="font-title-md text-title-md text-on-surface mb-3">Recherche de la facture</h2>
+<div class="flex gap-3 items-end">
+<div class="flex flex-col gap-1 w-64">
+<label class="font-label-md text-label-md text-on-surface-variant" for="invoice-number">Numéro de facture ou ticket</label>
+<input class="h-9 px-3 border border-outline-variant rounded text-on-surface font-body-sm text-body-sm focus:border-primary-container focus:ring-2 focus:ring-secondary-fixed-dim/50 outline-none transition-all" id="invoice-number" type="text" value="FAC-2023-0984"/>
+</div>
+<button class="h-9 px-4 bg-primary-container text-on-primary rounded font-label-md text-label-md hover:opacity-90 transition-opacity flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">search</span>
+                            Rechercher
+                        </button>
+</div>
+</div>
+</section>
+<hr class="border-t border-outline-variant ml-12"/>
+<!-- Step 2: Sélection des articles -->
+<section class="flex gap-4">
+<div class="flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-on-surface border border-outline-variant">2</div>
+<div class="flex-grow">
+<h2 class="font-title-md text-title-md text-on-surface mb-3">Sélection des articles</h2>
+<div class="border border-outline-variant rounded overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-md text-label-md">
+<th class="py-2 px-3 border-b border-r border-outline-variant font-semibold">Désignation</th>
+<th class="py-2 px-3 border-b border-r border-outline-variant font-semibold w-24 text-center">Qté Vendue</th>
+<th class="py-2 px-3 border-b border-r border-outline-variant font-semibold w-24 text-center">Déjà Retourné</th>
+<th class="py-2 px-3 border-b border-r border-outline-variant font-semibold w-24 text-center">Reste à Ret.</th>
+<th class="py-2 px-3 border-b border-outline-variant font-semibold w-40 text-center">Quantité à retourner</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<tr class="hover:bg-primary-fixed/20 transition-colors">
+<td class="py-2 px-3 border-b border-r border-outline-variant border-l-[3px] border-l-transparent">Papier A4 Extra Blanc 80g - Ramette 500</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center">10</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center text-on-surface-variant">0</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center">10</td>
+<td class="py-2 px-3 border-b border-outline-variant text-center">
+<input class="w-16 h-7 text-center border border-outline-variant rounded focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none" max="10" min="0" type="number" value="0"/>
+</td>
+</tr>
+<tr class="hover:bg-primary-fixed/20 transition-colors bg-surface">
+<td class="py-2 px-3 border-b border-r border-outline-variant border-l-[3px] border-l-primary-container font-medium text-primary-container">Cartouche d'encre HP 305 Noir Originale</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center">2</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center text-on-surface-variant">0</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center">2</td>
+<td class="py-2 px-3 border-b border-outline-variant text-center">
+<input class="w-16 h-7 text-center border border-primary-container bg-primary-fixed/10 rounded focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none font-medium" max="2" min="0" type="number" value="1"/>
+</td>
+</tr>
+<tr class="hover:bg-primary-fixed/20 transition-colors">
+<td class="py-2 px-3 border-b border-r border-outline-variant border-l-[3px] border-l-transparent text-on-surface-variant">Pack Stylos Bille Bleu x50 (Déjà retourné)</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center text-on-surface-variant">1</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center text-on-surface-variant">1</td>
+<td class="py-2 px-3 border-b border-r border-outline-variant text-center text-on-surface-variant">0</td>
+<td class="py-2 px-3 border-b border-outline-variant text-center">
+<input class="w-16 h-7 text-center border border-outline-variant bg-surface-container rounded text-on-surface-variant outline-none cursor-not-allowed" disabled="" type="number" value="0"/>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<hr class="border-t border-outline-variant ml-12"/>
+<!-- Step 3: Récapitulatif -->
+<section class="flex gap-4">
+<div class="flex-shrink-0 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-on-surface border border-outline-variant">3</div>
+<div class="flex-grow">
+<h2 class="font-title-md text-title-md text-on-surface mb-3">Récapitulatif de Remboursement</h2>
+<div class="bg-surface rounded border border-outline-variant p-4 flex flex-col gap-2 w-72">
+<div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>Total HT à rembourser:</span>
+<span>15,90 €</span>
+</div>
+<div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>TVA (20%):</span>
+<span>3,18 €</span>
+</div>
+<div class="border-t border-outline-variant my-1"></div>
+<div class="flex justify-between font-headline text-headline text-primary-container font-bold">
+<span>Total TTC:</span>
+<span>19,08 €</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 4: Validation Banner -->
+<div class="ml-12 pl-4 py-3 border-l-2 border-l-[#d97706] flex items-center gap-3">
+<span class="material-symbols-outlined text-[#d97706]">warning</span>
+<span class="font-body-md text-body-md text-on-surface">Validation administrateur requise pour les retours dépassant 15,00 €.</span>
+</div>
+<!-- Action Buttons -->
+<div class="flex justify-end gap-3 mt-4 pt-4 border-t border-outline-variant">
+<button class="px-5 py-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors">
+                    Annuler
+                </button>
+<button class="px-5 py-2 rounded bg-primary-container text-on-primary font-label-md text-label-md hover:opacity-90 transition-opacity">
+                    Valider le retour
+                </button>
+</div>
+</div>
+</main>
+</body></html>
