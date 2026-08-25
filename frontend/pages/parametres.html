@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Paramètres</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+
+    <main class="main-content">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h1 style="font-size:var(--fs-headline);">Paramètres de l'application</h1>
+          <p class="text-sm text-muted mt-1">Configurez les paramètres de votre boutique</p>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()"><span class="material-symbols-outlined">save</span> Enregistrer</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('boutique', this)">Boutique</button>
+        <button class="tab-btn" onclick="switchTab('facturation', this)">Facturation</button>
+        <button class="tab-btn" onclick="switchTab('securite', this)">Sécurité</button>
+      </div>
+
+      <!-- Tab: Boutique -->
+      <div class="tab-content active" id="tab-boutique">
+        <div class="settings-grid">
+          <div>
+            <div class="settings-section">
+              <h4>Informations générales</h4>
+              <div class="form-group"><label class="form-label">Nom de la boutique</label><input type="text" class="form-input" id="s-boutique_nom"></div>
+              <div class="form-group"><label class="form-label">Adresse</label><textarea class="form-textarea" id="s-boutique_adresse" rows="2"></textarea></div>
+              <div class="article-form-grid">
+                <div class="form-group"><label class="form-label">Téléphone</label><input type="text" class="form-input" id="s-boutique_telephone"></div>
+                <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="s-boutique_email"></div>
+              </div>
+              <div class="form-group"><label class="form-label">ICE</label><input type="text" class="form-input" id="s-boutique_ice"></div>
+            </div>
+          </div>
+          <div>
+            <div class="settings-section">
+              <h4>Devise</h4>
+              <div class="form-group"><label class="form-label">Devise par défaut</label>
+                <select class="form-select" id="s-devise">
+                  <option value="MAD">MAD — Dirham marocain</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="USD">USD — Dollar</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Facturation -->
+      <div class="tab-content" id="tab-facturation">
+        <div class="settings-section" style="max-width:600px;">
+          <h4>Facturation</h4>
+          <div class="form-group"><label class="form-label">Taux TVA par défaut (%)</label><input type="number" step="0.01" class="form-input" id="s-tva_defaut" style="width:200px;"></div>
+          <div class="form-group"><label class="form-label">Format numéro de vente</label><input type="text" class="form-input" id="s-format_vente" placeholder="VTE-{AAAA}-{NNNNNN}"></div>
+          <div class="form-group"><label class="form-label">Format numéro de facture</label><input type="text" class="form-input" id="s-format_facture" placeholder="FAC-{AAAA}-{NNNNNN}"></div>
+          <div class="article-form-grid">
+            <div class="form-group"><label class="form-label">Prochain n° vente</label><input type="number" class="form-input text-right" id="s-prochain_numero_vente"></div>
+            <div class="form-group"><label class="form-label">Prochain n° facture</label><input type="number" class="form-input text-right" id="s-prochain_numero_facture"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Sécurité -->
+      <div class="tab-content" id="tab-securite">
+        <div class="settings-section" style="max-width:600px;">
+          <h4>Sécurité</h4>
+          <div class="article-form-grid">
+            <div class="form-group"><label class="form-label">Durée session (minutes)</label><input type="number" class="form-input text-right" id="s-session_duree_minutes"></div>
+            <div class="form-group"><label class="form-label">Max tentatives échec</label><input type="number" class="form-input text-right" id="s-max_tentatives"></div>
+          </div>
+          <div class="form-group" style="max-width:200px;"><label class="form-label">Durée verrouillage (minutes)</label><input type="number" class="form-input text-right" id="s-duree_verrouillage_minutes"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('parametres_gerer')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('parametres');
+
+    const settingsFields = [
+      'boutique_nom', 'boutique_adresse', 'boutique_telephone', 'boutique_email', 'boutique_ice',
+      'devise', 'tva_defaut', 'format_vente', 'format_facture', 'prochain_numero_vente', 'prochain_numero_facture',
+      'session_duree_minutes', 'max_tentatives', 'duree_verrouillage_minutes'
+    ];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await API.get('/api/settings');
+        const s = res.data || {};
+        for (const key of settingsFields) {
+          const el = document.getElementById('s-' + key);
+          if (el && s[key] !== undefined) el.value = s[key];
+        }
+      } catch (e) { UI.toast('Impossible de charger les paramètres', 'error'); }
+    }
+
+    async function saveSettings() {
+      const data = {};
+      for (const key of settingsFields) {
+        const el = document.getElementById('s-' + key);
+        if (el) data[key] = el.value;
+      }
+      try {
+        await API.put('/api/settings', data);
+        UI.toast('Paramètres sauvegardés', 'success');
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Tableau de bord</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+
+    <div class="ribbon">
+      <div class="ribbon-inner">
+        <div class="ribbon-group">
+          <button class="ribbon-btn" onclick="loadDashboard()"><span class="material-symbols-outlined">refresh</span><span>Actualiser</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Chiffre d'affaires (HT)</div><div class="kpi-value" id="kpi-ca-ht">—</div><div class="kpi-sub" id="kpi-ca-ttc"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Ventes du jour</div><div class="kpi-value" id="kpi-ventes">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Panier moyen</div><div class="kpi-value" id="kpi-panier">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Valeur du stock</div><div class="kpi-value" id="kpi-stock">—</div><div class="kpi-sub" id="kpi-articles"></div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+        <div>
+          <!-- Produits sous seuil -->
+          <div class="panel mb-4">
+            <div class="panel-header"><h2>Produits sous seuil d'alerte</h2></div>
+            <div id="alerts-table"></div>
+          </div>
+
+          <!-- Top produits -->
+          <div class="panel">
+            <div class="panel-header"><h2>Top produits du jour</h2></div>
+            <div id="top-table"></div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Répartition paiements -->
+          <div class="panel">
+            <div class="panel-header"><h2>Répartition paiements</h2></div>
+            <div id="payments-table"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not authenticated');
+    UI.initNav('dashboard');
+
+    async function loadDashboard() {
+      try {
+        const res = await API.get('/api/dashboard/summary');
+        const d = res.data;
+
+        document.getElementById('kpi-ca-ht').textContent = UI.formatMoney(d.ca_jour_ht);
+        document.getElementById('kpi-ca-ttc').textContent = 'TTC: ' + UI.formatMoney(d.ca_jour_ttc);
+        document.getElementById('kpi-ventes').textContent = d.nombre_ventes;
+        document.getElementById('kpi-panier').textContent = UI.formatMoney(d.panier_moyen);
+        document.getElementById('kpi-stock').textContent = UI.formatMoney(d.valeur_stock);
+        document.getElementById('kpi-articles').textContent = d.nb_articles + ' articles';
+
+        // Alerts
+        const alertsEl = document.getElementById('alerts-table');
+        if (d.produits_sous_seuil.length === 0) {
+          alertsEl.innerHTML = '<div class="empty-state"><span class="material-symbols-outlined">check_circle</span>Aucun produit sous seuil</div>';
+        } else {
+          let html = '<div class="table-container"><table class="table"><thead><tr><th>Statut</th><th>SKU</th><th>Produit</th><th class="td-right">Qté</th></tr></thead><tbody>';
+          for (const p of d.produits_sous_seuil) {
+            const status = p.quantite_stock === 0 ? 'error' : 'warning';
+            const label = p.quantite_stock === 0 ? 'Rupture' : 'Faible';
+            const icon = p.quantite_stock === 0 ? 'error' : 'warning';
+            html += `<tr>
+              <td><div class="status status-${status}"><span class="material-symbols-outlined">${icon}</span> ${label}</div></td>
+              <td class="text-muted">${UI.escapeHtml(p.reference)}</td>
+              <td class="td-primary">${UI.escapeHtml(p.designation)}</td>
+              <td class="td-right font-medium">${p.quantite_stock}</td>
+            </tr>`;
+          }
+          html += '</tbody></table></div>';
+          alertsEl.innerHTML = html;
+        }
+
+        // Top products
+        const topEl = document.getElementById('top-table');
+        if (d.top_produits.length === 0) {
+          topEl.innerHTML = '<div class="empty-state">Aucune vente aujourd\'hui</div>';
+        } else {
+          let html = '<div class="table-container"><table class="table"><thead><tr><th>#</th><th>Produit</th><th class="td-right">Qté vendue</th></tr></thead><tbody>';
+          d.top_produits.forEach((p, i) => {
+            html += `<tr><td class="text-muted">${i + 1}</td><td class="td-primary">${UI.escapeHtml(p.designation)}</td><td class="td-right font-medium">${p.total_qte}</td></tr>`;
+          });
+          html += '</tbody></table></div>';
+          topEl.innerHTML = html;
+        }
+
+        // Payments
+        const payEl = document.getElementById('payments-table');
+        const modeLabels = { especes: 'Espèces', carte: 'Carte bancaire', mobile: 'Paiement mobile', autre: 'Autre' };
+        if (d.repartition_paiements.length === 0) {
+          payEl.innerHTML = '<div class="empty-state">Aucun paiement aujourd\'hui</div>';
+        } else {
+          let html = '<div class="table-container"><table class="table"><thead><tr><th>Méthode</th><th class="td-right">Montant</th></tr></thead><tbody>';
+          for (const p of d.repartition_paiements) {
+            html += `<tr><td class="td-primary">${modeLabels[p.mode_paiement] || p.mode_paiement}</td><td class="td-right">${UI.formatMoney(p.total)}</td></tr>`;
+          }
+          html += '</tbody></table></div>';
+          payEl.innerHTML = html;
+        }
+
+      } catch (err) {
+        UI.toast(err.message || 'Erreur de chargement', 'error');
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

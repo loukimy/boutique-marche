@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Articles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+    <div class="ribbon">
+      <div class="ribbon-inner">
+        <div class="ribbon-group">
+          <button class="ribbon-btn primary" onclick="openCreateModal()"><span class="material-symbols-outlined">add_circle</span><span>Nouveau</span></button>
+          <button class="ribbon-btn" onclick="openEditModal()"><span class="material-symbols-outlined">edit</span><span>Modifier</span></button>
+          <button class="ribbon-btn" onclick="toggleStatus()"><span class="material-symbols-outlined">block</span><span>Désactiver</span></button>
+        </div>
+        <div class="ribbon-divider"></div>
+        <div class="ribbon-group">
+          <button class="ribbon-btn" onclick="loadProducts()"><span class="material-symbols-outlined">refresh</span><span>Actualiser</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <div class="filter-bar">
+        <div class="filter-bar-left">
+          <div style="position:relative;width:280px;">
+            <span class="material-symbols-outlined" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--text-muted)">search</span>
+            <input type="text" class="form-input" style="padding-left:36px;" id="search-input" placeholder="Rechercher (Nom, SKU, Code-barres)...">
+          </div>
+          <select class="form-select" style="width:180px;" id="filter-category"><option value="">Toutes les catégories</option></select>
+          <select class="form-select" style="width:140px;" id="filter-status">
+            <option value="">Tous les statuts</option>
+            <option value="actif">Actif</option>
+            <option value="inactif">Inactif</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="resetFilters()"><span class="material-symbols-outlined" style="font-size:16px">clear</span></button>
+        </div>
+        <div class="filter-bar-right"><span class="filter-count" id="result-count"></span></div>
+      </div>
+
+      <div class="table-container">
+        <table class="table">
+          <thead><tr>
+            <th style="width:120px">Référence</th>
+            <th>Désignation</th>
+            <th style="width:160px">Catégorie</th>
+            <th style="width:130px" class="td-right">Prix vente HT</th>
+            <th style="width:110px" class="td-right">Stock</th>
+            <th style="width:100px" class="td-center">Statut</th>
+            <th style="width:90px" class="td-center">Actions</th>
+          </tr></thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+        <div class="pagination" id="products-pagination"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Create/Edit -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 id="modal-title">Nouvel article</h3>
+        <button class="modal-close" onclick="UI.hideModal('product-modal')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <form id="product-form">
+          <input type="hidden" id="pf-id">
+          <div class="article-form-section">
+            <h4>Informations générales</h4>
+            <div class="article-form-grid">
+              <div class="form-group"><label class="form-label">Référence / SKU *</label><input type="text" class="form-input" id="pf-reference" required></div>
+              <div class="form-group"><label class="form-label">Code-barres</label><input type="text" class="form-input" id="pf-barcode"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Désignation *</label><input type="text" class="form-input" id="pf-designation" required></div>
+            <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="pf-description" rows="2"></textarea></div>
+          </div>
+          <div class="article-form-section">
+            <h4>Classification</h4>
+            <div class="article-form-grid">
+              <div class="form-group"><label class="form-label">Catégorie</label><select class="form-select" id="pf-category"></select></div>
+              <div class="form-group"><label class="form-label">Unité de mesure</label><select class="form-select" id="pf-unit"><option value="piece">Pièce</option><option value="kg">Kilogramme</option><option value="litre">Litre</option></select></div>
+            </div>
+          </div>
+          <div class="article-form-section">
+            <h4>Prix & TVA</h4>
+            <div class="article-form-grid">
+              <div class="form-group"><label class="form-label">Prix d'achat HT *</label><input type="number" step="0.01" class="form-input text-right" id="pf-prix-achat" required></div>
+              <div class="form-group"><label class="form-label">Prix de vente HT *</label><input type="number" step="0.01" class="form-input text-right" id="pf-prix-vente" required></div>
+            </div>
+            <div class="form-group" style="max-width:200px;"><label class="form-label">Taux TVA %</label><input type="number" step="0.01" class="form-input text-right" id="pf-tva" value="20"></div>
+          </div>
+          <div class="article-form-section">
+            <h4>Stock</h4>
+            <div class="article-form-grid">
+              <div class="form-group"><label class="form-label">Quantité en stock</label><input type="number" class="form-input text-right" id="pf-stock" value="0"></div>
+              <div class="form-group"><label class="form-label">Seuil d'alerte</label><input type="number" class="form-input text-right" id="pf-seuil" value="5"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.hideModal('product-modal')">Annuler</button>
+        <button class="btn btn-primary" id="pf-submit" onclick="saveProduct()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('articles_consulter')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('articles');
+
+    let currentPage = 1;
+    let categories = [];
+    let selectedId = null;
+
+    async function loadCategories() {
+      const res = await API.get('/api/categories');
+      categories = res.data || [];
+      const sel = document.getElementById('filter-category');
+      const pfSel = document.getElementById('pf-category');
+      sel.innerHTML = '<option value="">Toutes les catégories</option>' + categories.map(c => `<option value="${c.id}">${UI.escapeHtml(c.nom)}</option>`).join('');
+      pfSel.innerHTML = '<option value="">— Aucune —</option>' + categories.map(c => `<option value="${c.id}">${UI.escapeHtml(c.nom)}</option>`).join('');
+    }
+
+    async function loadProducts(page = 1) {
+      currentPage = page;
+      const q = document.getElementById('search-input').value;
+      const cat = document.getElementById('filter-category').value;
+      const stat = document.getElementById('filter-status').value;
+      let url = `/api/products?page=${page}&per_page=15`;
+      if (q) url += `&q=${encodeURIComponent(q)}`;
+      if (cat) url += `&categorie_id=${cat}`;
+      if (stat) url += `&statut=${stat}`;
+
+      try {
+        const res = await API.get(url);
+        const items = res.data.items || [];
+        document.getElementById('result-count').textContent = `${res.data.total} article(s) trouvé(s)`;
+
+        const tbody = document.getElementById('products-tbody');
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state" style="padding:32px">Aucun article trouvé</td></tr>';
+        } else {
+          tbody.innerHTML = items.map(p => {
+            const statusClass = p.actif == 1 ? 'status-active' : 'status-inactive';
+            const statusLabel = p.actif == 1 ? 'Actif' : 'Inactif';
+            const rowOpacity = p.actif == 0 ? 'opacity:0.6;' : '';
+            const stockClass = p.quantite_stock <= p.seuil_alerte ? 'color:var(--warning);font-weight:600;' : '';
+            return `<tr style="${rowOpacity}" onclick="selectRow(${p.id})" data-id="${p.id}">
+              <td class="font-medium">${UI.escapeHtml(p.reference)}</td>
+              <td class="td-primary">${UI.escapeHtml(p.designation)}</td>
+              <td>${UI.escapeHtml(p.categorie_nom || '—')}</td>
+              <td class="td-right">${UI.formatMoney(p.prix_vente)}</td>
+              <td class="td-right" style="${stockClass}">${p.quantite_stock}</td>
+              <td class="td-center"><div class="status ${statusClass}">${statusLabel}</div></td>
+              <td class="td-center">
+                <button class="action-btn" onclick="event.stopPropagation();editProduct(${p.id})" title="Modifier"><span class="material-symbols-outlined">edit</span></button>
+                <button class="action-btn danger" onclick="event.stopPropagation();deactivateProduct(${p.id})" title="Désactiver"><span class="material-symbols-outlined">block</span></button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+
+        UI.renderPagination(document.getElementById('products-pagination'), res.data.page, res.data.pages, loadProducts);
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function selectRow(id) {
+      selectedId = id;
+      document.querySelectorAll('#products-tbody tr').forEach(tr => {
+        tr.style.background = tr.dataset.id == id ? 'var(--primary-light)' : '';
+      });
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-status').value = '';
+      loadProducts(1);
+    }
+
+    function openCreateModal() {
+      if (!Auth.hasPermission('articles_gerer')) { UI.toast('Permission refusée', 'error'); return; }
+      document.getElementById('modal-title').textContent = 'Nouvel article';
+      document.getElementById('product-form').reset();
+      document.getElementById('pf-id').value = '';
+      document.getElementById('pf-tva').value = '20';
+      document.getElementById('pf-stock').value = '0';
+      document.getElementById('pf-seuil').value = '5';
+      UI.showModal('product-modal');
+    }
+
+    async function editProduct(id) {
+      if (!Auth.hasPermission('articles_gerer')) { UI.toast('Permission refusée', 'error'); return; }
+      try {
+        const res = await API.get(`/api/products/${id}`);
+        const p = res.data;
+        document.getElementById('modal-title').textContent = 'Modifier article';
+        document.getElementById('pf-id').value = p.id;
+        document.getElementById('pf-reference').value = p.reference;
+        document.getElementById('pf-barcode').value = p.code_barre || '';
+        document.getElementById('pf-designation').value = p.designation;
+        document.getElementById('pf-description').value = p.description || '';
+        document.getElementById('pf-category').value = p.categorie_id || '';
+        document.getElementById('pf-unit').value = p.unite_mesure || 'piece';
+        document.getElementById('pf-prix-achat').value = p.prix_achat;
+        document.getElementById('pf-prix-vente').value = p.prix_vente;
+        document.getElementById('pf-tva').value = p.taux_tva;
+        document.getElementById('pf-stock').value = p.quantite_stock;
+        document.getElementById('pf-seuil').value = p.seuil_alerte;
+        UI.showModal('product-modal');
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function openEditModal() {
+      if (!selectedId) { UI.toast('Sélectionnez un article', 'warning'); return; }
+      editProduct(selectedId);
+    }
+
+    async function saveProduct() {
+      const id = document.getElementById('pf-id').value;
+      const data = {
+        reference: document.getElementById('pf-reference').value.trim(),
+        code_barre: document.getElementById('pf-barcode').value.trim() || null,
+        designation: document.getElementById('pf-designation').value.trim(),
+        description: document.getElementById('pf-description').value.trim() || null,
+        categorie_id: document.getElementById('pf-category').value || null,
+        unite_mesure: document.getElementById('pf-unit').value,
+        prix_achat: parseFloat(document.getElementById('pf-prix-achat').value) || 0,
+        prix_vente: parseFloat(document.getElementById('pf-prix-vente').value) || 0,
+        taux_tva: parseFloat(document.getElementById('pf-tva').value) || 20,
+        quantite_stock: parseInt(document.getElementById('pf-stock').value) || 0,
+        seuil_alerte: parseInt(document.getElementById('pf-seuil').value) || 5,
+      };
+
+      try {
+        if (id) {
+          await API.put(`/api/products/${id}`, data);
+          UI.toast('Article modifié');
+        } else {
+          await API.post('/api/products', data);
+          UI.toast('Article créé');
+        }
+        UI.hideModal('product-modal');
+        loadProducts(currentPage);
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    async function deactivateProduct(id) {
+      if (!Auth.hasPermission('articles_gerer')) { UI.toast('Permission refusée', 'error'); return; }
+      if (!confirm('Désactiver cet article ?')) return;
+      try {
+        await API.delete(`/api/products/${id}`);
+        UI.toast('Article désactivé');
+        loadProducts(currentPage);
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function toggleStatus() {
+      if (!selectedId) { UI.toast('Sélectionnez un article', 'warning'); return; }
+      deactivateProduct(selectedId);
+    }
+
+    // Search debounce
+    let searchTimer;
+    document.getElementById('search-input').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadProducts(1), 300);
+    });
+    document.getElementById('filter-category').addEventListener('change', () => loadProducts(1));
+    document.getElementById('filter-status').addEventListener('change', () => loadProducts(1));
+
+    loadCategories().then(() => loadProducts());
+  </script>
+</body>
+</html>

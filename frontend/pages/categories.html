@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Catégories</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+    <div class="ribbon">
+      <div class="ribbon-inner">
+        <div class="ribbon-group">
+          <button class="ribbon-btn primary" onclick="openModal()"><span class="material-symbols-outlined">add_circle</span><span>Nouveau</span></button>
+          <button class="ribbon-btn" onclick="loadCategories()"><span class="material-symbols-outlined">refresh</span><span>Actualiser</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <div class="table-container">
+        <table class="table">
+          <thead><tr>
+            <th style="width:60px" class="td-center">Couleur</th>
+            <th>Nom</th>
+            <th style="width:120px" class="td-center">Statut</th>
+            <th style="width:120px" class="td-center">Actions</th>
+          </tr></thead>
+          <tbody id="cat-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="cat-modal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h3 id="cat-modal-title">Nouvelle catégorie</h3>
+        <button class="modal-close" onclick="UI.hideModal('cat-modal')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cf-id">
+        <div class="form-group"><label class="form-label">Nom *</label><input type="text" class="form-input" id="cf-nom" required></div>
+        <div class="form-group"><label class="form-label">Couleur icône</label><input type="color" class="form-input" id="cf-color" value="#1B4F72" style="height:40px;padding:4px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.hideModal('cat-modal')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveCategory()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('categories_gerer')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('categories');
+
+    let categories = [];
+
+    async function loadCategories() {
+      try {
+        const res = await API.get('/api/categories?all=1');
+        categories = res.data || [];
+        const tbody = document.getElementById('cat-tbody');
+        if (categories.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state" style="padding:32px">Aucune catégorie</td></tr>';
+          return;
+        }
+        tbody.innerHTML = categories.map(c => {
+          const sc = c.actif == 1 ? 'status-active' : 'status-inactive';
+          const sl = c.actif == 1 ? 'Actif' : 'Inactif';
+          const op = c.actif == 0 ? 'opacity:0.5;' : '';
+          return `<tr style="${op}">
+            <td class="td-center"><div style="width:20px;height:20px;border-radius:50%;background:${c.couleur_icone || '#999'};margin:0 auto;"></div></td>
+            <td class="td-primary font-medium">${UI.escapeHtml(c.nom)}</td>
+            <td class="td-center"><div class="status ${sc}">${sl}</div></td>
+            <td class="td-center">
+              <button class="action-btn" onclick="editCategory(${c.id})" title="Modifier"><span class="material-symbols-outlined">edit</span></button>
+              <button class="action-btn danger" onclick="deleteCategory(${c.id})" title="Désactiver"><span class="material-symbols-outlined">block</span></button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function openModal() {
+      document.getElementById('cat-modal-title').textContent = 'Nouvelle catégorie';
+      document.getElementById('cf-id').value = '';
+      document.getElementById('cf-nom').value = '';
+      document.getElementById('cf-color').value = '#1B4F72';
+      UI.showModal('cat-modal');
+    }
+
+    function editCategory(id) {
+      const c = categories.find(x => x.id == id);
+      if (!c) return;
+      document.getElementById('cat-modal-title').textContent = 'Modifier catégorie';
+      document.getElementById('cf-id').value = c.id;
+      document.getElementById('cf-nom').value = c.nom;
+      document.getElementById('cf-color').value = c.couleur_icone || '#1B4F72';
+      UI.showModal('cat-modal');
+    }
+
+    async function saveCategory() {
+      const id = document.getElementById('cf-id').value;
+      const data = { nom: document.getElementById('cf-nom').value.trim(), couleur_icone: document.getElementById('cf-color').value };
+      if (!data.nom) { UI.toast('Nom requis', 'error'); return; }
+      try {
+        if (id) { await API.put(`/api/categories/${id}`, data); UI.toast('Catégorie modifiée'); }
+        else { await API.post('/api/categories', data); UI.toast('Catégorie créée'); }
+        UI.hideModal('cat-modal');
+        loadCategories();
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('Désactiver cette catégorie ?')) return;
+      try { await API.delete(`/api/categories/${id}`); UI.toast('Catégorie désactivée'); loadCategories(); }
+      catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    loadCategories();
+  </script>
+</body>
+</html>

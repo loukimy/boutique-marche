@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Utilisateurs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+    <div class="ribbon">
+      <div class="ribbon-inner">
+        <div class="ribbon-group">
+          <button class="ribbon-btn primary" onclick="openModal()"><span class="material-symbols-outlined">person_add</span><span>Nouveau</span></button>
+          <button class="ribbon-btn" onclick="loadUsers()"><span class="material-symbols-outlined">refresh</span><span>Actualiser</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <!-- Users Table -->
+      <div class="panel mb-4">
+        <div class="panel-header"><h2>Gestion des utilisateurs</h2></div>
+        <div class="table-container" style="border:none;border-radius:0;">
+          <table class="table">
+            <thead><tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th style="width:140px">Rôle</th>
+              <th style="width:120px" class="td-center">Statut</th>
+              <th style="width:120px">Dernière connexion</th>
+              <th style="width:100px" class="td-center">Actions</th>
+            </tr></thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Create/Edit -->
+  <div class="modal-overlay" id="user-modal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="um-title">Nouvel utilisateur</h3>
+        <button class="modal-close" onclick="UI.hideModal('user-modal')"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="uf-id">
+        <div class="article-form-grid">
+          <div class="form-group"><label class="form-label">Nom *</label><input type="text" class="form-input" id="uf-nom" required></div>
+          <div class="form-group"><label class="form-label">Prénom *</label><input type="text" class="form-input" id="uf-prenom" required></div>
+        </div>
+        <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="uf-email" required></div>
+        <div class="form-group"><label class="form-label">Téléphone</label><input type="text" class="form-input" id="uf-tel"></div>
+        <div class="form-group"><label class="form-label">Rôle *</label><select class="form-select" id="uf-role"><option value="1">Administrateur</option><option value="2">Caissier</option></select></div>
+        <div class="form-group"><label class="form-label" id="uf-pwd-label">Mot de passe *</label><input type="password" class="form-input" id="uf-password" minlength="8"></div>
+        <div class="form-group"><label class="form-check"><input type="checkbox" id="uf-actif" checked> <span class="text-sm text-secondary">Actif</span></label></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="UI.hideModal('user-modal')">Annuler</button>
+        <button class="btn btn-primary" onclick="saveUser()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('utilisateurs_gerer')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('utilisateurs');
+
+    async function loadUsers() {
+      try {
+        const res = await API.get('/api/users?per_page=50');
+        const items = res.data.items || [];
+        const tbody = document.getElementById('users-tbody');
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Aucun utilisateur</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(u => {
+          const sc = u.actif == 1 ? 'status-active' : 'status-inactive';
+          const sl = u.actif == 1 ? 'Actif' : 'Inactif';
+          const locked = u.verrouille_jusqu_a && new Date(u.verrouille_jusqu_a) > new Date();
+          return `<tr>
+            <td class="td-primary font-medium">${UI.escapeHtml(u.prenom + ' ' + u.nom)}</td>
+            <td>${UI.escapeHtml(u.email)}</td>
+            <td><span class="text-sm">${UI.escapeHtml(u.role_nom)}</span></td>
+            <td class="td-center"><div class="status ${locked ? 'status-warning' : sc}">${locked ? '<span class="material-symbols-outlined">lock</span> Verrouillé' : sl}</div></td>
+            <td class="text-muted text-sm">${u.date_creation ? UI.formatDateTime(u.date_creation) : '—'}</td>
+            <td class="td-center">
+              <button class="action-btn" onclick="editUser(${u.id})" title="Modifier"><span class="material-symbols-outlined">edit</span></button>
+              <button class="action-btn danger" onclick="deactivateUser(${u.id})" title="Désactiver"><span class="material-symbols-outlined">person_off</span></button>
+            </td>
+          </tr>`;
+        }).join('');
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function openModal() {
+      document.getElementById('um-title').textContent = 'Nouvel utilisateur';
+      document.getElementById('uf-id').value = '';
+      document.getElementById('uf-nom').value = '';
+      document.getElementById('uf-prenom').value = '';
+      document.getElementById('uf-email').value = '';
+      document.getElementById('uf-tel').value = '';
+      document.getElementById('uf-role').value = '2';
+      document.getElementById('uf-password').value = '';
+      document.getElementById('uf-actif').checked = true;
+      document.getElementById('uf-password').required = true;
+      document.getElementById('uf-pwd-label').textContent = 'Mot de passe *';
+      UI.showModal('user-modal');
+    }
+
+    async function editUser(id) {
+      // We don't have a GET /api/users/:id, so find from loaded list
+      const res = await API.get('/api/users?per_page=100');
+      const u = (res.data.items || []).find(x => x.id == id);
+      if (!u) return;
+      document.getElementById('um-title').textContent = 'Modifier utilisateur';
+      document.getElementById('uf-id').value = u.id;
+      document.getElementById('uf-nom').value = u.nom;
+      document.getElementById('uf-prenom').value = u.prenom;
+      document.getElementById('uf-email').value = u.email;
+      document.getElementById('uf-tel').value = u.telephone || '';
+      document.getElementById('uf-role').value = u.role_id;
+      document.getElementById('uf-actif').checked = u.actif == 1;
+      document.getElementById('uf-password').value = '';
+      document.getElementById('uf-password').required = false;
+      document.getElementById('uf-pwd-label').textContent = 'Mot de passe (laisser vide pour conserver)';
+      UI.showModal('user-modal');
+    }
+
+    async function saveUser() {
+      const id = document.getElementById('uf-id').value;
+      const data = {
+        nom: document.getElementById('uf-nom').value.trim(),
+        prenom: document.getElementById('uf-prenom').value.trim(),
+        email: document.getElementById('uf-email').value.trim(),
+        telephone: document.getElementById('uf-tel').value.trim() || null,
+        role_id: parseInt(document.getElementById('uf-role').value),
+        actif: document.getElementById('uf-actif').checked,
+      };
+      const pwd = document.getElementById('uf-password').value;
+      if (pwd) data.mot_de_passe = pwd;
+
+      try {
+        if (id) { await API.put(`/api/users/${id}`, data); UI.toast('Utilisateur modifié'); }
+        else { await API.post('/api/users', data); UI.toast('Utilisateur créé'); }
+        UI.hideModal('user-modal');
+        loadUsers();
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    async function deactivateUser(id) {
+      if (!confirm('Désactiver cet utilisateur ?')) return;
+      try { await API.delete(`/api/users/${id}`); UI.toast('Utilisateur désactivé'); loadUsers(); }
+      catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

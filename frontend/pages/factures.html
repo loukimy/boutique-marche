@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Factures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+    <div class="ribbon">
+      <div class="ribbon-inner">
+        <div class="ribbon-group">
+          <button class="ribbon-btn" onclick="loadInvoices()"><span class="material-symbols-outlined">refresh</span><span>Actualiser</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <div class="filter-bar">
+        <div class="filter-bar-left">
+          <div style="position:relative;width:220px;">
+            <input type="text" class="form-input" id="inv-search" placeholder="N° facture...">
+          </div>
+          <select class="form-select" style="width:160px;" id="inv-type">
+            <option value="">Tous les types</option>
+            <option value="facture">Facture</option>
+            <option value="avoir">Avoir</option>
+            <option value="rectificative">Rectificative</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="loadInvoices(1)"><span class="material-symbols-outlined" style="font-size:16px">filter_list</span> Filtrer</button>
+        </div>
+        <div class="filter-bar-right"><span class="filter-count" id="inv-count"></span></div>
+      </div>
+
+      <div class="split-panel">
+        <!-- Master: Invoice List -->
+        <div class="split-main">
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table class="table">
+              <thead><tr>
+                <th style="width:140px">Numéro</th>
+                <th style="width:100px">Date</th>
+                <th style="width:100px">Type</th>
+                <th>Caissier</th>
+                <th style="width:120px" class="td-right">Montant TTC</th>
+                <th style="width:100px">Paiement</th>
+              </tr></thead>
+              <tbody id="inv-tbody"></tbody>
+            </table>
+            <div class="pagination" id="inv-pagination"></div>
+          </div>
+        </div>
+
+        <!-- Detail Panel -->
+        <div class="split-detail" id="inv-detail">
+          <div class="empty-state" style="height:100%;"><span class="material-symbols-outlined">receipt_long</span>Sélectionnez une facture</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('factures_consulter')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('factures');
+
+    let selectedInvoiceId = null;
+
+    const modeLabels = { especes: 'Espèces', carte: 'Carte bancaire', mobile: 'Mobile', autre: 'Autre' };
+    const typeLabels = { facture: 'Facture', avoir: 'Avoir', rectificative: 'Rectificative' };
+
+    async function loadInvoices(page = 1) {
+      const q = document.getElementById('inv-search').value;
+      const type = document.getElementById('inv-type').value;
+      let url = `/api/invoices?page=${page}&per_page=15`;
+      if (q) url += `&q=${encodeURIComponent(q)}`;
+      if (type) url += `&type=${type}`;
+
+      try {
+        const res = await API.get(url);
+        const items = res.data.items || [];
+        document.getElementById('inv-count').textContent = `${res.data.total} facture(s)`;
+
+        const tbody = document.getElementById('inv-tbody');
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state" style="padding:32px">Aucune facture</td></tr>';
+        } else {
+          tbody.innerHTML = items.map(inv => {
+            const isSelected = inv.id == selectedInvoiceId;
+            const style = isSelected ? 'background:var(--primary-light);' : '';
+            return `<tr style="${style}cursor:pointer;" onclick="showInvoice(${inv.id})">
+              <td class="font-medium text-primary">${UI.escapeHtml(inv.numero_facture)}</td>
+              <td>${UI.formatDate(inv.date_emission)}</td>
+              <td>${typeLabels[inv.type] || inv.type}</td>
+              <td>${UI.escapeHtml(inv.caissier_prenom + ' ' + inv.caissier_nom)}</td>
+              <td class="td-right font-medium">${UI.formatMoney(inv.montant_ttc)}</td>
+              <td>${modeLabels[inv.mode_paiement] || '—'}</td>
+            </tr>`;
+          }).join('');
+        }
+        UI.renderPagination(document.getElementById('inv-pagination'), res.data.page, res.data.pages, loadInvoices);
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    async function showInvoice(id) {
+      selectedInvoiceId = id;
+      loadInvoices(document.querySelector('.pagination-btn.active')?.dataset.page || 1); // refresh selection highlight
+      try {
+        const res = await API.get(`/api/invoices/${id}`);
+        const inv = res.data;
+        const el = document.getElementById('inv-detail');
+        el.innerHTML = `
+          <div class="invoice-detail-header">
+            <div class="invoice-detail-number">${UI.escapeHtml(inv.numero_facture)}</div>
+            <div class="text-sm text-muted mt-1">${typeLabels[inv.type] || inv.type} — ${UI.formatDateTime(inv.date_emission)}</div>
+          </div>
+          <div class="invoice-detail-company">
+            <strong>Doukkane</strong><br>
+            123 Rue Principale, Casablanca<br>
+            ICE: 001234567000001<br>
+            <span class="text-muted">Caissier: ${UI.escapeHtml(inv.caissier_prenom + ' ' + inv.caissier_nom)}</span>
+          </div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table class="table">
+              <thead><tr><th>Article</th><th class="td-right">Qté</th><th class="td-right">PU HT</th><th class="td-right">TVA</th><th class="td-right">Total</th></tr></thead>
+              <tbody>${inv.items.map(item => `<tr>
+                <td class="td-primary">${UI.escapeHtml(item.designation)}<br><span class="text-xs text-muted">${UI.escapeHtml(item.reference)}</span></td>
+                <td class="td-right">${item.quantite}</td>
+                <td class="td-right">${UI.formatMoney(item.prix_unitaire_ht)}</td>
+                <td class="td-right">${item.taux_tva}%</td>
+                <td class="td-right font-medium">${UI.formatMoney(item.montant_ligne)}</td>
+              </tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <div class="invoice-detail-totals">
+            <div class="total-line"><span>Total HT</span><span>${UI.formatMoney(inv.montant_ht)}</span></div>
+            <div class="total-line"><span>TVA</span><span>${UI.formatMoney(inv.montant_tva)}</span></div>
+            ${inv.remise > 0 ? `<div class="total-line"><span>Remise</span><span class="text-error">-${UI.formatMoney(inv.remise)}</span></div>` : ''}
+            <div class="total-line grand"><span>Total TTC</span><span>${UI.formatMoney(inv.montant_ttc)}</span></div>
+            <div class="total-line mt-2"><span>Paiement</span><span>${modeLabels[inv.mode_paiement] || '—'}</span></div>
+          </div>`;
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    document.getElementById('inv-search').addEventListener('keyup', (e) => { if (e.key === 'Enter') loadInvoices(1); });
+    loadInvoices();
+  </script>
+</body>
+</html>

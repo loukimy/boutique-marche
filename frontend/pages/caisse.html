@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doukkane — Caisse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/assets/css/variables.css">
+  <link rel="stylesheet" href="/frontend/assets/css/base.css">
+  <link rel="stylesheet" href="/frontend/assets/css/layout.css">
+  <link rel="stylesheet" href="/frontend/assets/css/components.css">
+  <link rel="stylesheet" href="/frontend/assets/css/pages.css">
+</head>
+<body style="overflow:hidden;">
+  <div class="page-wrapper">
+    <div id="app-nav"></div>
+
+    <!-- POS Layout: no ribbon, single header nav -->
+    <div class="pos-layout">
+      <!-- Left: Catalog -->
+      <div class="pos-catalog">
+        <div class="pos-search">
+          <span class="material-symbols-outlined" style="font-size:20px;color:var(--text-muted);margin-right:8px;">barcode_scanner</span>
+          <input type="text" id="pos-search" placeholder="Rechercher par nom, SKU, code-barres..." autofocus>
+          <button class="btn btn-ghost btn-sm" onclick="searchProducts()"><span class="material-symbols-outlined">search</span></button>
+        </div>
+
+        <div class="pos-categories" id="pos-categories">
+          <button class="pos-cat-pill active" data-cat="all" onclick="filterCategory('all', this)">Tous</button>
+        </div>
+
+        <div class="pos-products" id="pos-products"></div>
+      </div>
+
+      <!-- Right: Cart -->
+      <div class="pos-cart">
+        <div class="pos-cart-header">
+          <div>
+            <h3 style="font-size:var(--fs-title);font-weight:600;">Vente en cours</h3>
+            <span class="text-sm text-muted" id="cart-count">0 article(s)</span>
+          </div>
+        </div>
+
+        <div class="pos-cart-items" id="cart-items">
+          <div class="empty-state" style="height:100%;"><span class="material-symbols-outlined">shopping_cart</span>Ajoutez des articles</div>
+        </div>
+
+        <div class="pos-cart-summary">
+          <div class="pos-total-row"><span>Sous-total (HT)</span><span id="cart-ht">0.00 MAD</span></div>
+          <div class="pos-total-row"><span>TVA (20%)</span><span id="cart-tva">0.00 MAD</span></div>
+          <div class="pos-total-row total"><span>Total (TTC)</span><span class="amount" id="cart-ttc">0.00 MAD</span></div>
+
+          <div class="payment-methods" id="payment-methods">
+            <button class="payment-method active" data-mode="especes" onclick="selectPayment('especes', this)"><span class="material-symbols-outlined">payments</span> Espèces</button>
+            <button class="payment-method" data-mode="carte" onclick="selectPayment('carte', this)"><span class="material-symbols-outlined">credit_card</span> Carte</button>
+            <button class="payment-method" data-mode="mobile" onclick="selectPayment('mobile', this)"><span class="material-symbols-outlined">phone_iphone</span> Mobile</button>
+            <button class="payment-method" data-mode="autre" onclick="selectPayment('autre', this)"><span class="material-symbols-outlined">more_horiz</span> Autre</button>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-lg" id="btn-validate" onclick="validateSale()" style="margin-top:8px;">
+            <span class="material-symbols-outlined">check_circle</span> Valider la vente
+          </button>
+          <button class="btn btn-secondary btn-block" onclick="clearCart()" style="margin-top:6px;">Annuler la vente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="sale-success-modal">
+    <div class="modal" style="max-width:400px;text-align:center;">
+      <div class="modal-body" style="padding:32px;">
+        <span class="material-symbols-outlined filled" style="font-size:64px;color:var(--primary);display:block;margin-bottom:16px;">check_circle</span>
+        <h2 style="margin-bottom:8px;">Vente enregistrée</h2>
+        <p class="text-secondary" id="sale-success-info"></p>
+        <button class="btn btn-primary btn-block" onclick="UI.hideModal('sale-success-modal');clearCart();" style="margin-top:20px;">Nouvelle vente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frontend/assets/js/api.js"></script>
+  <script src="/frontend/assets/js/auth.js"></script>
+  <script src="/frontend/assets/js/ui.js"></script>
+  <script>
+    if (!Auth.requireAuth()) throw new Error('Not auth');
+    if (!Auth.hasPermission('vente')) { window.location.href = '/frontend/pages/dashboard.html'; }
+    UI.initNav('caisse');
+
+    let allProducts = [];
+    let cart = [];
+    let selectedPayment = 'especes';
+    let activeCategory = 'all';
+
+    async function loadProducts() {
+      try {
+        const res = await API.get('/api/products?per_page=200&statut=actif');
+        allProducts = res.data.items || [];
+        renderProducts(allProducts);
+        renderCategories();
+      } catch (err) { UI.toast(err.message, 'error'); }
+    }
+
+    function renderCategories() {
+      const cats = [...new Map(allProducts.filter(p => p.categorie_nom).map(p => [p.categorie_id, p.categorie_nom])).entries()];
+      const el = document.getElementById('pos-categories');
+      el.innerHTML = `<button class="pos-cat-pill active" data-cat="all" onclick="filterCategory('all', this)">Tous</button>` +
+        cats.map(([id, name]) => `<button class="pos-cat-pill" data-cat="${id}" onclick="filterCategory('${id}', this)">${UI.escapeHtml(name)}</button>`).join('');
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.pos-cat-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const filtered = cat === 'all' ? allProducts : allProducts.filter(p => p.categorie_id == cat);
+      renderProducts(filtered);
+    }
+
+    function renderProducts(products) {
+      const el = document.getElementById('pos-products');
+      if (products.length === 0) { el.innerHTML = '<div class="empty-state"><span class="material-symbols-outlined">inventory_2</span>Aucun produit</div>'; return; }
+      el.innerHTML = products.map(p => {
+        const stockLow = p.quantite_stock <= (p.seuil_alerte || 5);
+        return `<div class="pos-product-card" onclick="addToCart(${p.id})">
+          <div class="pos-product-cat">${UI.escapeHtml(p.categorie_nom || '')}</div>
+          <div class="pos-product-name">${UI.escapeHtml(p.designation)}</div>
+          <div class="pos-product-price">
+            <span>${UI.formatMoney(p.prix_vente)}</span>
+            <span class="pos-product-stock ${stockLow ? 'low' : ''}">${p.quantite_stock} en stock</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function searchProducts() {
+      const q = document.getElementById('pos-search').value.trim().toLowerCase();
+      if (!q) { renderProducts(activeCategory === 'all' ? allProducts : allProducts.filter(p => p.categorie_id == activeCategory)); return; }
+      const filtered = allProducts.filter(p =>
+        p.designation.toLowerCase().includes(q) || (p.reference || '').toLowerCase().includes(q) || (p.code_barre || '').includes(q)
+      );
+      renderProducts(filtered);
+    }
+
+    document.getElementById('pos-search').addEventListener('input', searchProducts);
+
+    function addToCart(productId) {
+      const product = allProducts.find(p => p.id == productId);
+      if (!product) return;
+      const existing = cart.find(c => c.product_id == productId);
+      if (existing) {
+        if (existing.quantite >= product.quantite_stock) { UI.toast('Stock insuffisant', 'warning'); return; }
+        existing.quantite++;
+      } else {
+        if (product.quantite_stock < 1) { UI.toast('Rupture de stock', 'error'); return; }
+        cart.push({ product_id: product.id, designation: product.designation, reference: product.reference, prix_vente: product.prix_vente, taux_tva: product.taux_tva, quantite: 1, max_stock: product.quantite_stock });
+      }
+      renderCart();
+    }
+
+    function updateQty(productId, delta) {
+      const item = cart.find(c => c.product_id == productId);
+      if (!item) return;
+      item.quantite += delta;
+      if (item.quantite <= 0) { cart = cart.filter(c => c.product_id != productId); }
+      else if (item.quantite > item.max_stock) { item.quantite = item.max_stock; UI.toast('Stock max atteint', 'warning'); }
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(c => c.product_id != productId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cart-items');
+      document.getElementById('cart-count').textContent = `${cart.length} article(s)`;
+      if (cart.length === 0) { el.innerHTML = '<div class="empty-state" style="height:100%;"><span class="material-symbols-outlined">shopping_cart</span>Ajoutez des articles</div>'; }
+      else {
+        el.innerHTML = cart.map(c => {
+          const lineHT = (c.prix_vente * c.quantite).toFixed(2);
+          return `<div class="pos-cart-item">
+            <div><div class="pos-cart-item-name">${UI.escapeHtml(c.designation)}</div><div class="pos-cart-item-ref">${UI.escapeHtml(c.reference)}</div></div>
+            <div class="qty-stepper">
+              <button onclick="updateQty(${c.product_id}, -1)"><span class="material-symbols-outlined" style="font-size:16px">remove</span></button>
+              <span>${c.quantite}</span>
+              <button onclick="updateQty(${c.product_id}, 1)"><span class="material-symbols-outlined" style="font-size:16px">add</span></button>
+            </div>
+            <span class="text-muted">${UI.formatMoney(c.prix_vente)}</span>
+            <span class="font-medium">${UI.formatMoney(lineHT)}</span>
+          </div>`;
+        }).join('');
+      }
+      calcTotals();
+    }
+
+    function calcTotals() {
+      let totalHT = 0;
+      cart.forEach(c => { totalHT += c.prix_vente * c.quantite; });
+      const tva = totalHT * 0.20;
+      const ttc = totalHT + tva;
+      document.getElementById('cart-ht').textContent = UI.formatMoney(totalHT);
+      document.getElementById('cart-tva').textContent = UI.formatMoney(tva);
+      document.getElementById('cart-ttc').textContent = UI.formatMoney(ttc);
+    }
+
+    function selectPayment(mode, btn) {
+      selectedPayment = mode;
+      document.querySelectorAll('.payment-method').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    async function validateSale() {
+      if (cart.length === 0) { UI.toast('Panier vide', 'warning'); return; }
+      const btn = document.getElementById('btn-validate');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Validation...';
+
+      try {
+        const payload = {
+          items: cart.map(c => ({ product_id: c.product_id, quantite: c.quantite })),
+          mode_paiement: selectedPayment,
+          remise: 0,
+        };
+        const res = await API.post('/api/sales', payload);
+        if (res.success) {
+          const inv = res.data.invoice;
+          document.getElementById('sale-success-info').textContent = `Facture ${inv.numero_facture} — ${res.data.sale.montant_total_ttc} MAD`;
+          UI.showModal('sale-success-modal');
+          // Reload products to update stock
+          await loadProducts();
+        }
+      } catch (err) {
+        UI.toast(err.message || 'Erreur lors de la vente', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Valider la vente';
+      }
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
