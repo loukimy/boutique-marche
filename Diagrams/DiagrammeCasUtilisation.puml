@@ -1,0 +1,91 @@
+@startuml DiagrammeCasUtilisation
+left to right direction
+skinparam packageStyle rectangle
+actor Administrateur as Admin
+actor "Caissier" as Caissier
+actor "Système" as Systeme
+
+Caissier <|-- Admin
+
+rectangle "Application de gestion de boutique" {
+
+  usecase "S'authentifier" as UC_Login
+  usecase "Se déconnecter" as UC_Logout
+
+  usecase "Gérer les articles" as UC_Articles
+  usecase "Ajouter un article" as UC_AddArticle
+  usecase "Modifier un article" as UC_EditArticle
+  usecase "Désactiver un article" as UC_DisableArticle
+  usecase "Rechercher un article" as UC_SearchArticle
+
+  usecase "Gérer les catégories" as UC_Categories
+
+  usecase "Gérer le stock" as UC_Stock
+  usecase "Enregistrer un mouvement de stock" as UC_StockMove
+  usecase "Réaliser un inventaire" as UC_Inventory
+
+  usecase "Réaliser une vente" as UC_Sale
+  usecase "Consulter le panier" as UC_Cart
+  usecase "Encaisser un paiement" as UC_Payment
+  usecase "Générer une facture" as UC_Invoice
+
+  usecase "Traiter un retour" as UC_Return
+
+  usecase "Consulter le tableau de bord" as UC_Dashboard
+  usecase "Consulter les statistiques" as UC_Stats
+
+  usecase "Gérer les utilisateurs" as UC_Users
+  usecase "Gérer les fournisseurs" as UC_Suppliers
+  usecase "Configurer les paramètres" as UC_Settings
+  usecase "Consulter l'historique / audit" as UC_Audit
+
+  usecase "Déduire automatiquement le stock" as UC_AutoStock
+  usecase "Verrouiller le compte après échecs" as UC_LockAccount
+  usecase "Journaliser l'action" as UC_Log
+}
+
+Admin --> UC_Login
+Caissier --> UC_Login
+Admin --> UC_Logout
+Caissier --> UC_Logout
+
+Admin --> UC_Articles
+UC_Articles ..> UC_AddArticle : <<include>>
+UC_Articles ..> UC_EditArticle : <<include>>
+UC_Articles ..> UC_DisableArticle : <<include>>
+Caissier --> UC_SearchArticle
+
+Admin --> UC_Categories
+
+Admin --> UC_Stock
+UC_Stock ..> UC_StockMove : <<include>>
+Admin --> UC_Inventory
+
+Caissier --> UC_Sale
+UC_Sale ..> UC_Cart : <<include>>
+UC_Sale ..> UC_Payment : <<include>>
+UC_Sale ..> UC_Invoice : <<include>>
+UC_Sale ..> UC_AutoStock : <<include>>
+
+Caissier --> UC_Return
+UC_Return ..> UC_Invoice : <<extend>>
+
+Admin --> UC_Dashboard
+Caissier --> UC_Dashboard : <<extend>>\n(vue limitée)
+Admin --> UC_Stats
+
+Admin --> UC_Users
+Admin --> UC_Suppliers
+Admin --> UC_Settings
+Admin --> UC_Audit
+
+UC_Login ..> UC_LockAccount : <<extend>>\n(après N échecs)
+UC_Sale ..> UC_Log : <<include>>
+UC_Return ..> UC_Log : <<include>>
+UC_Users ..> UC_Log : <<include>>
+
+Systeme --> UC_AutoStock
+Systeme --> UC_LockAccount
+Systeme --> UC_Log
+
+@enduml

@@ -1,0 +1,31 @@
+@startuml CasUtilisation_Vente
+left to right direction
+actor Caissier
+
+rectangle "Module Caisse" {
+  usecase "Rechercher un produit" as UC1
+  usecase "Scanner un code-barres" as UC2
+  usecase "Ajouter au panier" as UC3
+  usecase "Modifier la quantité" as UC4
+  usecase "Supprimer une ligne du panier" as UC5
+  usecase "Appliquer une remise" as UC6
+  usecase "Choisir le mode de paiement" as UC7
+  usecase "Valider la vente" as UC8
+  usecase "Générer la facture" as UC9
+  usecase "Imprimer le ticket" as UC10
+}
+
+Caissier --> UC1
+Caissier --> UC2
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+Caissier --> UC4
+Caissier --> UC5
+Caissier --> UC6
+Caissier --> UC7
+Caissier --> UC8
+UC8 ..> UC9 : <<include>>
+Caissier --> UC10
+UC10 ..> UC8 : <<extend>>
+
+@enduml

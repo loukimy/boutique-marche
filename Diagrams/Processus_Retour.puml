@@ -1,0 +1,26 @@
+@startuml Processus_Retour
+|Caissier|
+start
+:Rechercher la facture d'origine;
+:Sélectionner les lignes et quantités à retourner;
+:Indiquer le motif du retour;
+
+|Système|
+if (Retour dans le délai autorisé\nou montant sous le seuil ?) then (oui)
+else (non)
+  :Demander validation de l'Administrateur;
+  |Administrateur|
+  :Approuver ou refuser le retour;
+  |Système|
+endif
+:Créer l'enregistrement de retour;
+:Créer les lignes de retour;
+:Réintégrer la quantité au stock;
+:Générer l'avoir / facture rectificative;
+:Journaliser l'opération;
+
+|Caissier|
+:Rembourser le client selon le mode de paiement;
+stop
+
+@enduml

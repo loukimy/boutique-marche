@@ -1,0 +1,26 @@
+@startuml Processus_Stock
+start
+:Sélectionner un article;
+switch (Type de mouvement ?)
+case (Entrée fournisseur)
+  :Saisir la quantité reçue;
+  :Associer un fournisseur;
+  :Stock += quantité;
+case (Sortie manuelle)
+  :Saisir la quantité sortie;
+  :Stock -= quantité;
+case (Ajustement)
+  :Saisir la nouvelle quantité;
+  :Calculer l'écart;
+case (Retour client)
+  :Récupérer la quantité retournée;
+  :Stock += quantité;
+endswitch
+:Enregistrer le mouvement dans stock_movements;
+if (Stock <= seuil d'alerte ?) then (oui)
+  :Déclencher une alerte visuelle (Dashboard);
+else (non)
+endif
+stop
+
+@enduml

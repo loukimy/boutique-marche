@@ -1,0 +1,32 @@
+@startuml Processus_Vente
+|Caissier|
+start
+:Rechercher / scanner un article;
+:Ajouter l'article au panier;
+while (Autre article ?) is (oui)
+  :Continuer les recherches;
+endwhile (non)
+:Vérifier le panier et le total;
+:Choisir le mode de paiement;
+:Valider le paiement;
+
+|Système|
+:Créer l'enregistrement de vente;
+:Créer les lignes de vente;
+:Déduire les quantités du stock;
+if (Stock suffisant ?) then (non)
+  :Annuler la transaction;
+  :Afficher une erreur au caissier;
+  stop
+else (oui)
+endif
+:Générer le numéro de facture séquentiel;
+:Enregistrer la facture;
+:Journaliser l'opération (audit_logs);
+
+|Caissier|
+:Afficher la confirmation de vente;
+:Imprimer / envoyer le ticket;
+stop
+
+@enduml

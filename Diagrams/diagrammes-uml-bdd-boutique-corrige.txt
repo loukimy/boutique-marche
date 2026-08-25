@@ -1,0 +1,927 @@
+========================================================================
+DIAGRAMMES UML & MODÉLISATION TECHNIQUE
+Application de gestion de boutique / supérette
+========================================================================
+Ce fichier contient trois types de diagrammes, tous en format texte
+(langages de modélisation) à coller dans un outil de rendu :
+
+- Diagrammes de CAS D'UTILISATION et de PROCESSUS (ACTIVITÉ)
+  -> syntaxe PlantUML
+  -> à coller sur https://www.plantuml.com/plantuml/uml/ ou dans
+     l'extension PlantUML de VS Code / IntelliJ
+
+- Diagramme ENTITÉ-RELATION (base de données)
+  -> syntaxe Mermaid
+  -> à coller sur https://mermaid.live ou dans Obsidian / GitHub
+
+Chaque bloc de code commence par "@startuml"/"@enduml" (PlantUML) ou
+"```mermaid" (Mermaid). Copiez uniquement le contenu entre ces balises.
+========================================================================
+
+
+########################################################################
+# PARTIE 1 — DIAGRAMME DE CAS D'UTILISATION (USE CASE DIAGRAM)
+########################################################################
+
+------------------------------------------------------------------------
+1.1 Acteurs identifiés
+------------------------------------------------------------------------
+- Administrateur : accès complet à l'application
+- Caissier (Utilisateur) : accès limité à la caisse, aux factures et à
+  la consultation
+- Système : acteur secondaire représentant les traitements automatiques
+  (déduction de stock, génération de facture, verrouillage de compte)
+
+------------------------------------------------------------------------
+1.2 Code PlantUML — Diagramme global des cas d'utilisation
+------------------------------------------------------------------------
+
+@startuml DiagrammeCasUtilisation
+left to right direction
+skinparam packageStyle rectangle
+actor Administrateur as Admin
+actor "Caissier" as Caissier
+actor "Système" as Systeme
+
+Caissier <|-- Admin
+' NOTE CORRECTION : l'Admin hérite des cas d'usage du Caissier (vente, retour,
+' recherche article...) et y ajoute les siens (gestion, config, audit).
+' L'ancienne flèche "Admin <|-- Caissier" faisait l'inverse (le Caissier
+' héritait de l'Admin), ce qui empêchait l'Admin de vendre (cf. CDC 2.0 §14).
+
+rectangle "Application de gestion de boutique" {
+
+  usecase "S'authentifier" as UC_Login
+  usecase "Se déconnecter" as UC_Logout
+
+  usecase "Gérer les articles" as UC_Articles
+  usecase "Ajouter un article" as UC_AddArticle
+  usecase "Modifier un article" as UC_EditArticle
+  usecase "Désactiver un article" as UC_DisableArticle
+  usecase "Rechercher un article" as UC_SearchArticle
+
+  usecase "Gérer les catégories" as UC_Categories
+
+  usecase "Gérer le stock" as UC_Stock
+  usecase "Enregistrer un mouvement de stock" as UC_StockMove
+  usecase "Réaliser un inventaire" as UC_Inventory
+
+  usecase "Réaliser une vente" as UC_Sale
+  usecase "Consulter le panier" as UC_Cart
+  usecase "Encaisser un paiement" as UC_Payment
+  usecase "Générer une facture" as UC_Invoice
+
+  usecase "Traiter un retour" as UC_Return
+
+  usecase "Consulter le tableau de bord" as UC_Dashboard
+  usecase "Consulter les statistiques" as UC_Stats
+
+  usecase "Gérer les utilisateurs" as UC_Users
+  usecase "Gérer les fournisseurs" as UC_Suppliers
+  usecase "Configurer les paramètres" as UC_Settings
+  usecase "Consulter l'historique / audit" as UC_Audit
+
+  usecase "Déduire automatiquement le stock" as UC_AutoStock
+  usecase "Verrouiller le compte après échecs" as UC_LockAccount
+  usecase "Journaliser l'action" as UC_Log
+}
+
+Admin --> UC_Login
+Caissier --> UC_Login
+Admin --> UC_Logout
+Caissier --> UC_Logout
+
+Admin --> UC_Articles
+UC_Articles ..> UC_AddArticle : <<include>>
+UC_Articles ..> UC_EditArticle : <<include>>
+UC_Articles ..> UC_DisableArticle : <<include>>
+Caissier --> UC_SearchArticle
+
+Admin --> UC_Categories
+
+Admin --> UC_Stock
+UC_Stock ..> UC_StockMove : <<include>>
+Admin --> UC_Inventory
+
+Caissier --> UC_Sale
+UC_Sale ..> UC_Cart : <<include>>
+UC_Sale ..> UC_Payment : <<include>>
+UC_Sale ..> UC_Invoice : <<include>>
+UC_Sale ..> UC_AutoStock : <<include>>
+
+Caissier --> UC_Return
+UC_Return ..> UC_Invoice : <<extend>>
+
+Admin --> UC_Dashboard
+Caissier --> UC_Dashboard : <<extend>>\n(vue limitée)
+Admin --> UC_Stats
+
+Admin --> UC_Users
+Admin --> UC_Suppliers
+Admin --> UC_Settings
+Admin --> UC_Audit
+
+UC_Login ..> UC_LockAccount : <<extend>>\n(après N échecs)
+UC_Sale ..> UC_Log : <<include>>
+UC_Return ..> UC_Log : <<include>>
+UC_Users ..> UC_Log : <<include>>
+
+Systeme --> UC_AutoStock
+Systeme --> UC_LockAccount
+Systeme --> UC_Log
+
+@enduml
+
+
+------------------------------------------------------------------------
+1.3 Code PlantUML — Cas d'utilisation détaillé : "Réaliser une vente"
+    (zoom sur le module Caisse, utile pour la soutenance)
+------------------------------------------------------------------------
+
+@startuml CasUtilisation_Vente
+left to right direction
+actor Caissier
+
+rectangle "Module Caisse" {
+  usecase "Rechercher un produit" as UC1
+  usecase "Scanner un code-barres" as UC2
+  usecase "Ajouter au panier" as UC3
+  usecase "Modifier la quantité" as UC4
+  usecase "Supprimer une ligne du panier" as UC5
+  usecase "Appliquer une remise" as UC6
+  usecase "Choisir le mode de paiement" as UC7
+  usecase "Valider la vente" as UC8
+  usecase "Générer la facture" as UC9
+  usecase "Imprimer le ticket" as UC10
+}
+
+Caissier --> UC1
+Caissier --> UC2
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+Caissier --> UC4
+Caissier --> UC5
+Caissier --> UC6
+Caissier --> UC7
+Caissier --> UC8
+UC8 ..> UC9 : <<include>>
+Caissier --> UC10
+UC10 ..> UC8 : <<extend>>
+' NOTE CORRECTION : "Imprimer le ticket" est une extension optionnelle de
+' "Valider la vente" (UC8), pas de "Générer la facture" (UC9). La facture,
+' elle, reste obligatoire via UC8 ..> UC9 : <<include>> ci-dessus.
+
+@enduml
+
+
+########################################################################
+# PARTIE 2 — DIAGRAMMES DE PROCESSUS / FLUX DE TRAVAIL (ACTIVITÉ)
+########################################################################
+
+------------------------------------------------------------------------
+2.1 Processus de vente (avec swimlanes Caissier / Système)
+------------------------------------------------------------------------
+
+@startuml Processus_Vente
+|Caissier|
+start
+:Rechercher / scanner un article;
+:Ajouter l'article au panier;
+if (Autre article ?) then (oui)
+  :Continuer les recherches;
+  backward:Retour recherche;
+else (non)
+endif
+:Vérifier le panier et le total;
+:Choisir le mode de paiement;
+:Valider le paiement;
+
+|Système|
+:Créer l'enregistrement de vente;
+:Créer les lignes de vente;
+:Déduire les quantités du stock;
+if (Stock suffisant ?) then (non)
+  :Annuler la transaction;
+  :Afficher une erreur au caissier;
+  stop
+else (oui)
+endif
+:Générer le numéro de facture séquentiel;
+:Enregistrer la facture;
+:Journaliser l'opération (audit_logs);
+
+|Caissier|
+:Afficher la confirmation de vente;
+:Imprimer / envoyer le ticket;
+stop
+
+@enduml
+
+
+------------------------------------------------------------------------
+2.2 Processus de gestion du stock (entrée / sortie / ajustement)
+------------------------------------------------------------------------
+
+@startuml Processus_Stock
+start
+:Sélectionner un article;
+switch (Type de mouvement ?)
+case (Entrée fournisseur)
+  :Saisir la quantité reçue;
+  :Associer un fournisseur;
+  :Stock += quantité;
+case (Sortie manuelle)
+  :Saisir la quantité sortie;
+  :Stock -= quantité;
+case (Ajustement)
+  :Saisir la nouvelle quantité;
+  :Calculer l'écart;
+case (Retour client)
+  :Récupérer la quantité retournée;
+  :Stock += quantité;
+endswitch
+:Enregistrer le mouvement dans stock_movements;
+if (Stock <= seuil d'alerte ?) then (oui)
+  :Déclencher une alerte visuelle (Dashboard);
+else (non)
+endif
+stop
+
+@enduml
+
+
+------------------------------------------------------------------------
+2.3 Processus d'inventaire
+------------------------------------------------------------------------
+
+@startuml Processus_Inventaire
+|Administrateur|
+start
+:Démarrer un nouvel inventaire;
+
+|Système|
+:Générer la liste des quantités théoriques;
+
+|Administrateur|
+:Compter physiquement chaque article;
+:Saisir la quantité réellement constatée;
+
+|Système|
+:Calculer l'écart (théorique - réel);
+if (Écart != 0 ?) then (oui)
+  :Demander une justification;
+else (non)
+endif
+
+|Administrateur|
+:Valider l'inventaire;
+
+|Système|
+:Générer les mouvements d'ajustement correspondants;
+:Mettre à jour le stock réel;
+:Journaliser l'opération;
+stop
+
+@enduml
+
+
+------------------------------------------------------------------------
+2.4 Processus de retour / annulation
+------------------------------------------------------------------------
+
+@startuml Processus_Retour
+|Caissier|
+start
+:Rechercher la facture d'origine;
+:Sélectionner les lignes et quantités à retourner;
+:Indiquer le motif du retour;
+
+|Système|
+if (Retour dans le délai autorisé\nou montant sous le seuil ?) then (oui)
+else (non)
+  :Demander validation de l'Administrateur;
+  |Administrateur|
+  :Approuver ou refuser le retour;
+  |Système|
+endif
+:Créer l'enregistrement de retour;
+:Créer les lignes de retour;
+:Réintégrer la quantité au stock;
+:Générer l'avoir / facture rectificative;
+:Journaliser l'opération;
+
+|Caissier|
+:Rembourser le client selon le mode de paiement;
+stop
+
+@enduml
+
+
+------------------------------------------------------------------------
+2.5 Processus d'authentification (avec sécurité anti brute-force)
+------------------------------------------------------------------------
+
+@startuml Processus_Authentification
+start
+:Saisir identifiant et mot de passe;
+:Envoyer la requête au serveur;
+if (Compte verrouillé ?) then (oui)
+  :Afficher "Compte temporairement verrouillé";
+  stop
+else (non)
+endif
+if (Identifiants valides ?) then (oui)
+  :Réinitialiser le compteur d'échecs;
+  :Créer la session / le token;
+  :Rediriger vers le Dashboard selon le rôle;
+  stop
+else (non)
+  :Incrémenter le compteur d'échecs;
+  if (Nombre d'échecs >= seuil ?) then (oui)
+    :Verrouiller le compte temporairement;
+  else (non)
+  endif
+  :Afficher "Identifiants invalides";
+  stop
+endif
+
+@enduml
+
+
+########################################################################
+# PARTIE 3 — MODÉLISATION TECHNIQUE DE LA BASE DE DONNÉES
+########################################################################
+
+------------------------------------------------------------------------
+3.1 Diagramme Entité-Relation (Mermaid) — vue d'ensemble
+------------------------------------------------------------------------
+
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : possede
+    ROLES ||--o{ ROLE_PERMISSIONS : autorise
+    RETURNS ||--o| INVOICES : genere_avoir
+    USERS ||--o{ SALES : effectue
+    USERS ||--o{ STOCK_MOVEMENTS : realise
+    USERS ||--o{ RETURNS : traite
+    USERS ||--o{ INVENTORY : demarre
+    USERS ||--o{ AUDIT_LOGS : genere
+
+    CATEGORIES ||--o{ PRODUCTS : classe
+    SUPPLIERS ||--o{ PRODUCTS : fournit
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : concerne
+    PRODUCTS ||--o{ SALE_ITEMS : vendu_dans
+    PRODUCTS ||--o{ INVENTORY_ITEMS : inventorie
+
+    SALES ||--|{ SALE_ITEMS : contient
+    SALES ||--o| INVOICES : genere
+    SALES ||--o{ PAYMENTS : encaisse
+    SALES ||--o{ RETURNS : peut_avoir
+
+    RETURNS ||--|{ RETURN_ITEMS : contient
+    SALE_ITEMS ||--o{ RETURN_ITEMS : origine
+
+    INVENTORY ||--|{ INVENTORY_ITEMS : contient
+
+    ROLES {
+        int id PK
+        string name
+        string description
+    }
+    ROLE_PERMISSIONS {
+        int id PK
+        int role_id FK
+        string permission_key
+    }
+    USERS {
+        int id PK
+        int role_id FK
+        string full_name
+        string email
+        string password_hash
+        string status
+        int failed_login_attempts
+        datetime locked_until
+        datetime created_at
+    }
+    CATEGORIES {
+        int id PK
+        string name
+        string color
+        string status
+    }
+    SUPPLIERS {
+        int id PK
+        string name
+        string phone
+        string email
+        string address
+    }
+    PRODUCTS {
+        int id PK
+        string sku
+        string barcode
+        string name
+        int category_id FK
+        int supplier_id FK
+        decimal purchase_price
+        decimal sale_price
+        decimal vat_rate
+        int stock_quantity
+        int alert_threshold
+        string unit
+        string image
+        string status
+    }
+    STOCK_MOVEMENTS {
+        int id PK
+        int product_id FK
+        string type
+        int quantity
+        int resulting_quantity
+        string reference_type
+        int reference_id
+        int user_id FK
+        datetime created_at
+    }
+    SALES {
+        int id PK
+        string invoice_number
+        int user_id FK
+        decimal subtotal_ht
+        decimal discount
+        decimal total_vat
+        decimal total_ttc
+        string payment_method
+        string status
+        datetime created_at
+    }
+    SALE_ITEMS {
+        int id PK
+        int sale_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price_ht
+        decimal vat_rate
+        decimal line_total_ttc
+    }
+    RETURNS {
+        int id PK
+        int sale_id FK
+        int user_id FK
+        string reason
+        decimal total_refunded
+        string status
+        datetime created_at
+    }
+    RETURN_ITEMS {
+        int id PK
+        int return_id FK
+        int sale_item_id FK
+        int quantity
+        decimal refunded_amount
+    }
+    INVOICES {
+        int id PK
+        int sale_id FK
+        int return_id FK
+        string type
+        string invoice_number
+        datetime issued_at
+        string pdf_path
+    }
+    PAYMENTS {
+        int id PK
+        int sale_id FK
+        string method
+        decimal amount
+        string status
+        string transaction_reference
+        datetime paid_at
+    }
+    INVENTORY {
+        int id PK
+        int started_by FK
+        string status
+        datetime started_at
+        datetime validated_at
+    }
+    INVENTORY_ITEMS {
+        int id PK
+        int inventory_id FK
+        int product_id FK
+        int theoretical_qty
+        int actual_qty
+        int gap
+        string justification
+    }
+    SETTINGS {
+        int id PK
+        string key_name
+        string value
+        datetime updated_at
+    }
+    AUDIT_LOGS {
+        int id PK
+        int user_id FK
+        string action
+        string module
+        string target
+        string ip_address
+        datetime created_at
+    }
+```
+
+
+------------------------------------------------------------------------
+3.2 Dictionnaire de données — détail table par table
+------------------------------------------------------------------------
+
+TABLE : roles
+  id                 INT             PK, AUTO_INCREMENT
+  name               VARCHAR(50)     NOT NULL   -- "Administrateur", "Caissier"
+  description        VARCHAR(255)    NULL
+
+TABLE : role_permissions
+  id                 INT            PK, AUTO_INCREMENT
+  role_id            INT            FK -> roles.id, NOT NULL
+  permission_key     VARCHAR(50)    NOT NULL   -- ex: 'return.authorize', 'discount.apply'
+  UNIQUE (role_id, permission_key)
+  -- Permet de vérifier "selon permission" (CDC §8, §14) sans coder les
+  -- droits en dur : le Caissier a par défaut le rôle sans 'return.authorize'
+  -- au-delà d'un seuil ; l'Admin l'a systématiquement.
+
+TABLE : users
+  id                     INT           PK, AUTO_INCREMENT
+  role_id                INT           FK -> roles.id, NOT NULL
+  full_name              VARCHAR(100)  NOT NULL
+  email                  VARCHAR(150)  UNIQUE, NOT NULL
+  password_hash          VARCHAR(255)  NOT NULL
+  status                 ENUM('actif','inactif')  DEFAULT 'actif'
+  failed_login_attempts  INT           DEFAULT 0
+  locked_until           DATETIME      NULL
+  created_at             DATETIME      NOT NULL
+  updated_at             DATETIME      NULL
+
+TABLE : categories
+  id           INT            PK, AUTO_INCREMENT
+  name         VARCHAR(100)   NOT NULL
+  color        VARCHAR(20)    NULL
+  status       ENUM('actif','inactif')  DEFAULT 'actif'
+  created_at   DATETIME       NOT NULL
+
+TABLE : suppliers
+  id           INT            PK, AUTO_INCREMENT
+  name         VARCHAR(150)   NOT NULL
+  phone        VARCHAR(30)    NULL
+  email        VARCHAR(150)   NULL
+  address      VARCHAR(255)   NULL
+  notes        TEXT           NULL
+  created_at   DATETIME       NOT NULL
+
+TABLE : products
+  id                 INT            PK, AUTO_INCREMENT
+  sku                VARCHAR(50)    UNIQUE, NOT NULL
+  barcode            VARCHAR(50)    UNIQUE, NULL
+  name               VARCHAR(150)   NOT NULL
+  description        TEXT           NULL
+  category_id        INT            FK -> categories.id, NOT NULL
+  supplier_id        INT            FK -> suppliers.id, NULL
+  purchase_price     DECIMAL(10,2)  NOT NULL
+  sale_price         DECIMAL(10,2)  NOT NULL
+  vat_rate           DECIMAL(5,2)   NOT NULL DEFAULT 20.00
+  stock_quantity     INT            NOT NULL DEFAULT 0
+  alert_threshold    INT            NOT NULL DEFAULT 0
+  unit               VARCHAR(20)    NULL   -- pièce, kg, litre...
+  image              VARCHAR(255)   NULL   -- chemin miniature (Design : upload produit)
+  status             ENUM('actif','inactif')  DEFAULT 'actif'
+  created_at         DATETIME       NOT NULL
+  updated_at         DATETIME       NULL
+
+TABLE : stock_movements
+  id                   INT           PK, AUTO_INCREMENT
+  product_id           INT           FK -> products.id, NOT NULL
+  type                 ENUM('entree','sortie','ajustement','retour')  NOT NULL
+  quantity             INT           NOT NULL
+  resulting_quantity   INT           NOT NULL
+  reference_type       VARCHAR(50)   NULL   -- 'vente','retour','inventaire','manuel'
+  reference_id         INT           NULL
+  user_id              INT           FK -> users.id, NOT NULL
+  created_at           DATETIME      NOT NULL
+
+TABLE : sales
+  id                INT            PK, AUTO_INCREMENT
+  invoice_number    VARCHAR(30)    UNIQUE, NOT NULL
+  user_id           INT            FK -> users.id, NOT NULL
+  subtotal_ht       DECIMAL(10,2)  NOT NULL
+  discount          DECIMAL(10,2)  DEFAULT 0
+  total_vat         DECIMAL(10,2)  NOT NULL
+  total_ttc         DECIMAL(10,2)  NOT NULL
+  payment_method    ENUM('especes','carte','mobile','autre')  NOT NULL
+  status            ENUM('validee','annulee')  DEFAULT 'validee'
+  created_at        DATETIME       NOT NULL
+
+TABLE : sale_items
+  id                 INT            PK, AUTO_INCREMENT
+  sale_id            INT            FK -> sales.id, NOT NULL
+  product_id         INT            FK -> products.id, NOT NULL
+  quantity           INT            NOT NULL
+  unit_price_ht      DECIMAL(10,2)  NOT NULL
+  vat_rate           DECIMAL(5,2)   NOT NULL
+  line_total_ttc     DECIMAL(10,2)  NOT NULL
+
+TABLE : returns
+  id                 INT            PK, AUTO_INCREMENT
+  sale_id            INT            FK -> sales.id, NOT NULL
+  user_id            INT            FK -> users.id, NOT NULL
+  reason             VARCHAR(255)   NULL
+  total_refunded     DECIMAL(10,2)  NOT NULL
+  status             ENUM('en_attente','valide')  DEFAULT 'en_attente'
+  created_at         DATETIME       NOT NULL
+
+TABLE : return_items
+  id                 INT            PK, AUTO_INCREMENT
+  return_id          INT            FK -> returns.id, NOT NULL
+  sale_item_id       INT            FK -> sale_items.id, NOT NULL
+  quantity           INT            NOT NULL
+  refunded_amount    DECIMAL(10,2)  NOT NULL
+
+TABLE : invoices
+  id                 INT            PK, AUTO_INCREMENT
+  sale_id            INT            FK -> sales.id, UNIQUE, NOT NULL
+  return_id          INT            FK -> returns.id, NULL   -- NULL si facture normale
+  type               ENUM('facture','avoir')  NOT NULL DEFAULT 'facture'
+  invoice_number     VARCHAR(30)    UNIQUE, NOT NULL
+  issued_at          DATETIME       NOT NULL
+  pdf_path           VARCHAR(255)   NULL
+
+TABLE : payments
+  id                     INT            PK, AUTO_INCREMENT
+  sale_id                INT            FK -> sales.id, NOT NULL
+  method                 ENUM('especes','carte','mobile','autre')  NOT NULL
+  amount                 DECIMAL(10,2)  NOT NULL
+  status                 ENUM('en_attente','valide','echoue','rembourse')  DEFAULT 'valide'
+  transaction_reference  VARCHAR(100)   NULL   -- référence TPE / mobile money
+  paid_at                DATETIME       NOT NULL
+
+TABLE : inventory
+  id             INT            PK, AUTO_INCREMENT
+  started_by     INT            FK -> users.id, NOT NULL
+  status         ENUM('en_cours','valide')  DEFAULT 'en_cours'
+  started_at     DATETIME       NOT NULL
+  validated_at   DATETIME       NULL
+
+TABLE : inventory_items
+  id                 INT            PK, AUTO_INCREMENT
+  inventory_id       INT            FK -> inventory.id, NOT NULL
+  product_id         INT            FK -> products.id, NOT NULL
+  theoretical_qty    INT            NOT NULL
+  actual_qty         INT            NOT NULL
+  gap                INT            NOT NULL   -- calculé : actual_qty - theoretical_qty
+  justification      VARCHAR(255)   NULL
+
+TABLE : settings
+  id           INT            PK, AUTO_INCREMENT
+  key_name     VARCHAR(100)   UNIQUE, NOT NULL   -- ex: 'vat_default', 'currency'
+  value        VARCHAR(255)   NOT NULL
+  updated_at   DATETIME       NOT NULL
+
+TABLE : audit_logs
+  id            INT            PK, AUTO_INCREMENT
+  user_id       INT            FK -> users.id, NOT NULL
+  action        VARCHAR(100)   NOT NULL
+  module        VARCHAR(50)    NOT NULL
+  target        VARCHAR(150)   NULL
+  ip_address    VARCHAR(45)    NULL
+  created_at    DATETIME       NOT NULL
+
+
+------------------------------------------------------------------------
+3.3 Résumé des relations (cardinalités)
+------------------------------------------------------------------------
+- roles (1) --- (N) users
+- users (1) --- (N) sales / stock_movements / returns / inventory / audit_logs
+- categories (1) --- (N) products
+- suppliers (1) --- (0..N) products
+- products (1) --- (N) stock_movements / sale_items / inventory_items
+- sales (1) --- (N) sale_items
+- sales (1) --- (0..1) invoices
+- sales (1) --- (N) payments
+- sales (1) --- (0..N) returns
+- returns (1) --- (N) return_items
+- sale_items (1) --- (0..N) return_items
+- inventory (1) --- (N) inventory_items
+
+
+------------------------------------------------------------------------
+3.4 DDL SQL (MySQL 8 / InnoDB) — création des tables dans l'ordre
+    NOTE : cette section était absente de la version précédente du
+    document (seul le dictionnaire §3.2 existait). Elle traduit ce
+    dictionnaire en SQL exécutable, avec les colonnes ajoutées en §3.2
+    (role_permissions, products.image, invoices.type/return_id,
+    payments.status/transaction_reference) et les contraintes CHECK.
+------------------------------------------------------------------------
+
+```sql
+SET NAMES utf8mb4;
+
+CREATE TABLE roles (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(50) NOT NULL,
+    description VARCHAR(255) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE role_permissions (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    role_id         INT NOT NULL,
+    permission_key  VARCHAR(50) NOT NULL,
+    UNIQUE KEY uq_role_permission (role_id, permission_key),
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE users (
+    id                    INT AUTO_INCREMENT PRIMARY KEY,
+    role_id               INT NOT NULL,
+    full_name             VARCHAR(100) NOT NULL,
+    email                 VARCHAR(150) NOT NULL UNIQUE,
+    password_hash         VARCHAR(255) NOT NULL,
+    status                ENUM('actif','inactif') NOT NULL DEFAULT 'actif',
+    failed_login_attempts INT NOT NULL DEFAULT 0,
+    locked_until          DATETIME NULL,
+    created_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE categories (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    name       VARCHAR(100) NOT NULL,
+    color      VARCHAR(20) NULL,
+    status     ENUM('actif','inactif') NOT NULL DEFAULT 'actif',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE suppliers (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    name       VARCHAR(150) NOT NULL,
+    phone      VARCHAR(30) NULL,
+    email      VARCHAR(150) NULL,
+    address    VARCHAR(255) NULL,
+    notes      TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE products (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    sku             VARCHAR(50) NOT NULL UNIQUE,
+    barcode         VARCHAR(50) NULL UNIQUE,
+    name            VARCHAR(150) NOT NULL,
+    description     TEXT NULL,
+    category_id     INT NOT NULL,
+    supplier_id     INT NULL,
+    purchase_price  DECIMAL(10,2) NOT NULL,
+    sale_price      DECIMAL(10,2) NOT NULL,
+    vat_rate        DECIMAL(5,2) NOT NULL DEFAULT 20.00,
+    stock_quantity  INT NOT NULL DEFAULT 0,
+    alert_threshold INT NOT NULL DEFAULT 0,
+    unit            VARCHAR(20) NULL,
+    image           VARCHAR(255) NULL,
+    status          ENUM('actif','inactif') NOT NULL DEFAULT 'actif',
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_stock_positive CHECK (stock_quantity >= 0),
+    FOREIGN KEY (category_id) REFERENCES categories(id),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE stock_movements (
+    id                 INT AUTO_INCREMENT PRIMARY KEY,
+    product_id         INT NOT NULL,
+    type               ENUM('entree','sortie','ajustement','retour') NOT NULL,
+    quantity           INT NOT NULL,
+    resulting_quantity INT NOT NULL,
+    reference_type     VARCHAR(50) NULL,
+    reference_id       INT NULL,
+    user_id            INT NOT NULL,
+    created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE sales (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    invoice_number VARCHAR(30) NOT NULL UNIQUE,
+    user_id        INT NOT NULL,
+    subtotal_ht    DECIMAL(10,2) NOT NULL,
+    discount       DECIMAL(10,2) NOT NULL DEFAULT 0,
+    total_vat      DECIMAL(10,2) NOT NULL,
+    total_ttc      DECIMAL(10,2) NOT NULL,
+    payment_method ENUM('especes','carte','mobile','autre') NOT NULL,
+    status         ENUM('validee','annulee') NOT NULL DEFAULT 'validee',
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE sale_items (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id         INT NOT NULL,
+    product_id      INT NOT NULL,
+    quantity        INT NOT NULL,
+    unit_price_ht   DECIMAL(10,2) NOT NULL,
+    vat_rate        DECIMAL(5,2) NOT NULL,
+    line_total_ttc  DECIMAL(10,2) NOT NULL,
+    CONSTRAINT chk_qty_positive CHECK (quantity > 0),
+    FOREIGN KEY (sale_id) REFERENCES sales(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE returns (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id        INT NOT NULL,
+    user_id        INT NOT NULL,
+    reason         VARCHAR(255) NULL,
+    total_refunded DECIMAL(10,2) NOT NULL,
+    status         ENUM('en_attente','valide') NOT NULL DEFAULT 'en_attente',
+    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE return_items (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    return_id       INT NOT NULL,
+    sale_item_id    INT NOT NULL,
+    quantity        INT NOT NULL,
+    refunded_amount DECIMAL(10,2) NOT NULL,
+    CONSTRAINT chk_return_qty_positive CHECK (quantity > 0),
+    FOREIGN KEY (return_id) REFERENCES returns(id),
+    FOREIGN KEY (sale_item_id) REFERENCES sale_items(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE invoices (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id        INT NOT NULL UNIQUE,
+    return_id      INT NULL,
+    type           ENUM('facture','avoir') NOT NULL DEFAULT 'facture',
+    invoice_number VARCHAR(30) NOT NULL UNIQUE,
+    issued_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    pdf_path       VARCHAR(255) NULL,
+    FOREIGN KEY (sale_id) REFERENCES sales(id),
+    FOREIGN KEY (return_id) REFERENCES returns(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE payments (
+    id                    INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id               INT NOT NULL,
+    method                ENUM('especes','carte','mobile','autre') NOT NULL,
+    amount                DECIMAL(10,2) NOT NULL,
+    status                ENUM('en_attente','valide','echoue','rembourse') NOT NULL DEFAULT 'valide',
+    transaction_reference VARCHAR(100) NULL,
+    paid_at               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE inventory (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    started_by   INT NOT NULL,
+    status       ENUM('en_cours','valide') NOT NULL DEFAULT 'en_cours',
+    started_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    validated_at DATETIME NULL,
+    FOREIGN KEY (started_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE inventory_items (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    inventory_id    INT NOT NULL,
+    product_id      INT NOT NULL,
+    theoretical_qty INT NOT NULL,
+    actual_qty      INT NOT NULL,
+    gap             INT NOT NULL,
+    justification   VARCHAR(255) NULL,
+    FOREIGN KEY (inventory_id) REFERENCES inventory(id),
+    FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE settings (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    key_name   VARCHAR(100) NOT NULL UNIQUE,
+    value      VARCHAR(255) NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE audit_logs (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT NOT NULL,
+    action     VARCHAR(100) NOT NULL,
+    module     VARCHAR(50) NOT NULL,
+    target     VARCHAR(150) NULL,
+    ip_address VARCHAR(45) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+
+########################################################################
+FIN DU DOCUMENT
+########################################################################

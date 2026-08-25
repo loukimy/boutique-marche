@@ -1,0 +1,29 @@
+@startuml Processus_Inventaire
+|Administrateur|
+start
+:Démarrer un nouvel inventaire;
+
+|Système|
+:Générer la liste des quantités théoriques;
+
+|Administrateur|
+:Compter physiquement chaque article;
+:Saisir la quantité réellement constatée;
+
+|Système|
+:Calculer l'écart (théorique - réel);
+if (Écart != 0 ?) then (oui)
+  :Demander une justification;
+else (non)
+endif
+
+|Administrateur|
+:Valider l'inventaire;
+
+|Système|
+:Générer les mouvements d'ajustement correspondants;
+:Mettre à jour le stock réel;
+:Journaliser l'opération;
+stop
+
+@enduml

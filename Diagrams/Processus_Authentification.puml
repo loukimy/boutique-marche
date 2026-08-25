@@ -1,0 +1,25 @@
+@startuml Processus_Authentification
+start
+:Saisir identifiant et mot de passe;
+:Envoyer la requête au serveur;
+if (Compte verrouillé ?) then (oui)
+  :Afficher "Compte temporairement verrouillé";
+  stop
+else (non)
+endif
+if (Identifiants valides ?) then (oui)
+  :Réinitialiser le compteur d'échecs;
+  :Créer la session / le token;
+  :Rediriger vers le Dashboard selon le rôle;
+  stop
+else (non)
+  :Incrémenter le compteur d'échecs;
+  if (Nombre d'échecs >= seuil ?) then (oui)
+    :Verrouiller le compte temporairement;
+  else (non)
+  endif
+  :Afficher "Identifiants invalides";
+  stop
+endif
+
+@enduml
