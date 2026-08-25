@@ -1,0 +1,63 @@
+/* =====================================================
+   DOUKKANE — Design Tokens
+   Basé sur le design system Institutional Productivity
+   ===================================================== */
+
+:root {
+  /* === Primary === */
+  --primary: #1B4F72;
+  --primary-hover: #236A96;
+  --primary-dark: #123B55;
+  --primary-light: #EAF3F8;
+  --on-primary: #FFFFFF;
+
+  /* === Neutrals === */
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --surface-hover: #EAF3F8;
+  --surface-dim: #F3F4F6;
+  --border: #D9DEE5;
+  --border-light: #E7E8EA;
+  --text: #202124;
+  --text-secondary: #5F6368;
+  --text-muted: #9AA0A6;
+
+  /* === Status === */
+  --success: #1B4F72;
+  --success-bg: #EAF3F8;
+  --warning: #D97706;
+  --warning-bg: #FEF3C7;
+  --error: #BA1A1A;
+  --error-bg: #FFDAD6;
+  --info: #19648F;
+
+  /* === Typography === */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --fs-display: 24px;
+  --fs-headline: 18px;
+  --fs-title: 16px;
+  --fs-body: 14px;
+  --fs-small: 13px;
+  --fs-label: 12px;
+  --fs-micro: 11px;
+
+  /* === Spacing === */
+  --unit: 4px;
+  --gutter: 16px;
+  --container-padding: 24px;
+  --toolbar-h: 48px;
+  --ribbon-h: 92px;
+  --max-width: 1600px;
+
+  /* === Radius === */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* === Shadows === */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+}
