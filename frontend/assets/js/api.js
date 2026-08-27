@@ -3,7 +3,7 @@
  * Wrapper fetch() avec gestion CSRF, erreurs, session.
  */
 const API = (() => {
-  const BASE = '/backend/public/index.php';
+  const BASE = '';
   let csrfToken = null;
 
   async function getToken() {

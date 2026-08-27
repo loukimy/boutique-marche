@@ -74,8 +74,8 @@ INSERT INTO settings (cle, valeur) VALUES
 -- Hash bcrypt généré via password_hash()
 -- =====================================================
 INSERT INTO users (nom, prenom, email, telephone, mot_de_passe_hash, role_id) VALUES
-('Admin', 'Super', 'admin@doukkane.ma', '+212 6 00 00 00 01', '$2y$10$YourHashHereForAdmin123456789012345678901234567890', 1),
-('Caissier', 'Mohamed', 'caissier@doukkane.ma', '+212 6 00 00 00 02', '$2y$10$YourHashHereForCaissier12345678901234567890123456', 2);
+('Admin', 'Super', 'admin@doukkane.ma', '+212 6 00 00 00 01', '$2y$12$UiCKbOkbfeMdKhOqpoWCZOxvS0ELlHHmamgOo0imxIYK3ec1cAxpG', 1),
+('Caissier', 'Mohamed', 'caissier@doukkane.ma', '+212 6 00 00 00 02', '$2y$12$/NoXt6VBLu2MexgQ947xBuGgJDUwP/PTw5W/d0J6ujbX.qT27tbCC', 2);
 
 -- =====================================================
 -- Catégories

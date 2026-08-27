@@ -62,7 +62,7 @@ class Database
         return $this->pdo->rollBack();
     }
 
-    public function lastInsertId(string $name = null): string|false
+    public function lastInsertId(?string $name = null): string|false
     {
         return $this->pdo->lastInsertId($name);
     }
